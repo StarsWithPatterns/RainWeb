@@ -11,6 +11,7 @@ The first time, the site also copies the files the game needs (about 3.3 GB, or 
 
 - **Downpour, Remix and Dev Tools:** open **Remix** in the main menu, tick what you want and apply. The game combines the files of the chosen mods once, which takes about 15 seconds, and remembers the result. Downpour needs to be part of your own copy. With Dev Tools on, press O in a room to turn it on and H to open it.
 - **Keys:** arrows or WASD to move, Z or Space to jump and select, X to throw, Shift or C to pick up and eat, M for the map, Esc to pause. The mouse works in menus. Change keys under **Options**, then **Input Settings**.
+- **Ctrl+Q** opens a Google Drive folder with notes on how the site works, in a new tab.
 - **Saves, options and Remix settings** are kept in this browser, separate from your Steam saves. Clearing the site's data deletes them.
 - **Tested with** game version 1.11.8 from Steam, in Edge on Windows. Other versions may not start.
 

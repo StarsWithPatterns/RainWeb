@@ -112,6 +112,13 @@ const perfNow = () => ({ scale: +perf.scale.value, fps: +perf.fps.value, quality
 const perfChanged = () => { const p = perfNow(); try { localStorage.setItem('performance', JSON.stringify(p)); } catch { /* private window */ } player.set(p); };
 for (const el of Object.values(perf)) el.addEventListener('change', perfChanged);
 
+// Ctrl+Q opens the folder with the write-up of how this works, also while the game is running.
+const ABOUT = 'https://drive.google.com/drive/folders/1uj4LpxDWzp_PX6aFcRbTeVQPUmHTrXj2?usp=sharing';
+document.addEventListener('keydown', e => {
+  if (!e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.key.toLowerCase() !== 'q') return;
+  e.preventDefault(); if (!e.repeat) window.open(ABOUT, '_blank', 'noopener');
+});
+
 // Dropping the folder or the zip on the page works too.
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', async e => {
