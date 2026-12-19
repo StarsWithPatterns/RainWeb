@@ -11,3 +11,6 @@ palette*.png
 node_modules/
 .DS_Store
 test-results/
+
+# Modified copies of game code made while building the runner.
+runner/patched/

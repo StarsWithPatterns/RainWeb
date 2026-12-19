@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Shim</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(GameManaged)/UnityEngine.CoreModule.dll;$(GameManaged)/UnityEngine.ImageConversionModule.dll;$(GameManaged)/Assembly-CSharp.dll;$(GameManaged)/Assembly-CSharp-firstpass.dll;$(GameManaged)/Rewired_Core.dll" Private="false" />
+  </ItemGroup>
+</Project>

@@ -1,6 +1,7 @@
 import { VFS } from './vfs.js';
 import { Game } from './gamedata.js';
 import { parseRoom, parseRoomHeader, parseKeyValues, TILE_PX, CAMERA_W, CAMERA_H, FEATURE } from './parsers.js';
+import { Player } from '../game/play.js';
 import { drawGeometry, drawCameraFrames, fileToImageData, imageDataToCanvas, decodeLevel } from './render.js';
 
 const $ = id => document.getElementById(id);
@@ -16,6 +17,7 @@ const els = {
 };
 
 let game = null;
+let picked = null; // the folder the player chose, which also holds the game code
 const regionCache = new Map(); // acronym -> loaded region
 let current = null;            // { kind: 'room' | 'map', ... }
 
@@ -35,6 +37,7 @@ async function openVfs(vfs) {
     setStatus(err.message, true);
     return;
   }
+  picked = vfs;
   regionCache.clear();
   els.welcome.hidden = true;
   els.app.hidden = false;
@@ -299,6 +302,7 @@ async function showRoom(name, regionAcr, variantIndex = 0) {
   const token = ++roomToken;
   const entries = game.roomEntries(name);
   markActiveRoom(name);
+  $('play').disabled = true; // until this room has loaded, so it can't start the previous one
   els.mapControls.hidden = true;
   els.roomControls.hidden = false;
   els.title.textContent = name;
@@ -348,6 +352,10 @@ async function showRoom(name, regionAcr, variantIndex = 0) {
   fitTo(...roomBounds(room));
   setStatus('');
   renderRoomInfo();
+  // The runner only knows the base game so far.
+  const base = entry.source.id === 'base' && !!regionAcr;
+  $('play').disabled = !base;
+  $('play').title = base ? 'Start slugcat in this room' : 'Only base game rooms can be played so far';
 }
 
 function roomBounds(room) {
@@ -472,6 +480,17 @@ for (const el of [els.artMode, els.paletteNum, els.rain]) {
 els.showGeo.addEventListener('change', redraw);
 els.showCams.addEventListener('change', redraw);
 els.fit.addEventListener('click', () => current?.kind === 'room' && fitTo(...roomBounds(current.room)));
+
+// ---- Playing -------------------------------------------------------------------
+
+const player = new Player({
+  panel: $('game'), screen: $('game-screen'), message: $('game-message'), status: $('game-status'), close: $('game-close'), restart: $('game-restart'),
+});
+$('play').addEventListener('click', e => {
+  e.currentTarget.blur();
+  const c = current;
+  if (c?.kind === 'room' && c.regionAcr) player.play(picked, game.sa, game.info.path, c.regionAcr, c.name.toUpperCase());
+});
 
 // ---- Region map ---------------------------------------------------------------
 
@@ -649,5 +668,5 @@ els.mapFit.addEventListener('click', fitMap);
 
 // Escape goes from a room back to its region map.
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && current?.kind === 'room' && current.regionAcr) showMap(current.regionAcr);
+  if (e.key === 'Escape' && !player.open && current?.kind === 'room' && current.regionAcr) showMap(current.regionAcr);
 });

@@ -1,0 +1,5 @@
+# Modified game code: never commit.
+patched/
+bin/
+obj/
+out/

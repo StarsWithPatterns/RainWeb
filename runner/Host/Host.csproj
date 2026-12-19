@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Host</AssemblyName>
+    <OverrideHtmlAssetPlaceholders>false</OverrideHtmlAssetPlaceholders>
+    <!-- The game is loaded at run time and may use any part of .NET, so nothing can be trimmed. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <CompressionEnabled>false</CompressionEnabled>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <!-- Use the stock runtime. A relinked one would contain folder names from the computer that built it. -->
+    <WasmBuildNative>false</WasmBuildNative>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../Patch/bin/Release/net10.0/Patch.dll" LogicalName="Patch" />
+    <EmbeddedResource Include="../Shim/bin/Release/net10.0/Shim.dll" LogicalName="Shim" />
+    <EmbeddedResource Include="../Runner/bin/Release/net10.0/Runner.dll" LogicalName="Runner" />
+  </ItemGroup>
+</Project>

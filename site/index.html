@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RainWeb · Room viewer</title>
+  <title>RainWeb</title>
   <meta name="description" content="Browse the regions and rooms of your own Rain World install, entirely in your browser.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
-    <h1>RainWeb <span class="tag">room viewer · proof of concept</span></h1>
+    <h1>RainWeb <span class="tag">room viewer and early game test</span></h1>
     <div class="topbar-actions">
       <span id="status" class="status" role="status" aria-live="polite"></span>
       <button id="change-folder" class="ghost" hidden>Change folder</button>
@@ -20,6 +20,7 @@
     <section class="card">
       <h2>Open your Rain World folder</h2>
       <p>RainWeb reads the game files from your own copy of Rain World. Nothing is uploaded: the files are read by this page on your computer and never leave it.</p>
+      <p>To play a room, pick the whole Rain World folder, then open a room and click <b>Play here</b>.</p>
       <div class="pick">
         <button id="pick-dir" class="primary">Choose game folder</button>
         <label class="primary-alt">
@@ -35,7 +36,7 @@
           <li><b>Steam on Linux:</b> <code>~/.local/share/Steam/steamapps/common/Rain World</code></li>
           <li><b>macOS:</b> pick the folder that contains <code>Rain World.app</code>, or the app's <code>Contents</code> folder.</li>
         </ul>
-        <p>Picking <code>RainWorld_Data/StreamingAssets</code> directly is fastest. The "upload dialog" button works in every browser but makes the browser list every file in the folder first, which can take a moment. Your browser may say "upload" here, but the files are only read locally.</p>
+        <p>Picking <code>RainWorld_Data/StreamingAssets</code> directly is fastest for browsing, but playing needs the whole game folder. The "upload dialog" button works in every browser but makes the browser list every file in the folder first, which can take a moment. Your browser may say "upload" here, but the files are only read locally.</p>
       </details>
       <p class="fineprint">RainWeb is a fan-made tool. It does not include any Rain World files. Rain World is by Videocult.</p>
     </section>
@@ -70,6 +71,7 @@
           <label><input id="show-geo" type="checkbox" checked> Geometry</label>
           <label><input id="show-cams" type="checkbox"> Cameras</label>
           <button id="fit" class="ghost">Fit</button>
+          <button id="play" class="primary small">Play here</button>
         </div>
         <div id="map-controls" class="controls" hidden>
           <label>Layout
@@ -90,6 +92,16 @@
       <div id="room-info" class="room-info"></div>
     </section>
   </div>
+
+  <section id="game" class="game" aria-label="Game" hidden>
+    <div class="game-bar">
+      <span><b>Early test</b> · move: arrows or WASD · jump: Z or Space · throw: X · pick up and eat: Shift or C · restart: R</span>
+      <span class="game-actions"><span id="game-status" class="sub"></span>
+        <button id="game-restart" class="ghost">Restart</button>
+        <button id="game-close" class="ghost">Close (Esc)</button></span>
+    </div>
+    <div class="game-view"><div id="game-screen"></div><p id="game-message" class="game-message" role="status" aria-live="polite" hidden></p></div>
+  </section>
 
   <script type="module" src="js/app.js"></script>
 </body>

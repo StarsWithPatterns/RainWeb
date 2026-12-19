@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Mono.Cecil comes with the game. The site loads it from the player's folder and does not ship it. -->
+  <ItemGroup><Reference Include="Mono.Cecil"><HintPath>$(GameManaged)/Mono.Cecil.dll</HintPath><Private>false</Private></Reference></ItemGroup>
+</Project>

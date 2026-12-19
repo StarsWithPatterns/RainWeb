@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Runner</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Patched)/*.dll" Private="false" />
+    <Reference Include="../Shim/bin/Release/net10.0/Shim.dll" Private="false" />
+  </ItemGroup>
+</Project>

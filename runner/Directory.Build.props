@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0436;CS1701;CS1702;CS0618;CS0649;MSB3277;CS8632;CS0108;CA1416;CS0169;CS0414</NoWarn>
+    <!-- The builder's own game DLLs, used only as compile-time references. Never committed or published. -->
+    <GameManaged Condition="'$(GameManaged)'==''">$(RW_MANAGED)</GameManaged>
+    <Patched>$(MSBuildThisFileDirectory)patched</Patched>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+</Project>
