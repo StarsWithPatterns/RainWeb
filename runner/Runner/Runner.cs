@@ -103,6 +103,8 @@ public static class Runner
         var p = rw.progression; if (p == null || p.saveFileDataInMemory != null) return;
         var file = new WebSave(rw.options.GetSaveFileName_SavOrExp()); if (!file.Contains("save")) file.Set("save", "", 0);
         p.saveFileDataInMemory = file; p.requestLoad = false; p.LoadProgression();
+        // The game only saves when the mods are the same as when the save was loaded, and says nothing when it refuses.
+        p.SyncLoadModState();
         if (!p.progressionLoaded) { p.progressionLoadedResult = PlayerProgression.ProgressionLoadResult.SUCCESS_LOAD_EXISTING_FILE; p.progressionLoaded = true; }
     }
 
