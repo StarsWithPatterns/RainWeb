@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Rain World web loader</title>
   <meta name="description" content="Play your own copy of Rain World in your browser.">
+  <link rel="icon" type="image/png" href="icon.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -33,9 +34,26 @@
     </section>
 
     <section class="card">
+      <h2>Performance</h2>
+      <p class="hint">Try these if the game runs slowly. Changes apply straight away.</p>
+      <div class="settings">
+        <label for="set-scale">Picture size</label>
+        <select id="set-scale"><option value="1">Full</option><option value="0.75">75%, faster</option><option value="0.5">50%, fastest</option></select>
+        <label for="set-fps">Frame rate limit</label>
+        <select id="set-fps"><option value="0">None</option><option value="60">60 fps</option><option value="30">30 fps</option></select>
+        <label for="set-quality">Effects and menu art</label>
+        <select id="set-quality"><option value="">Same as in the game's options</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></select>
+        <label for="set-sharp">Sharp pixels when enlarged</label>
+        <input id="set-sharp" type="checkbox">
+      </div>
+    </section>
+
+    <section class="card">
       <h2>Controls</h2>
-      <p class="warn"><b>This is an early version.</b> Downpour, The Watcher and mods don't load yet.</p>
+      <p class="warn"><b>This is an early version.</b> The Watcher and Workshop mods don't load yet.</p>
       <p class="hint">The first start takes about 30 seconds. Your progress is saved in this browser, separately from your Steam saves.</p>
+      <p class="hint">To play Downpour, open <b>Remix</b> in the game's menu, tick Rain World Remix and More Slugcats Expansion, then apply. Dev Tools is in the same list: press <code>O</code> in a room to turn it on, then <code>H</code> to open it. Your copy of the game needs to include Downpour.</p>
+      <p class="hint">These are the starting keys. Change them in the game under Options, then Input Settings.</p>
       <ul>
         <li>Move: arrows or <code>WASD</code></li>
         <li>Jump and select: <code>Z</code> or <code>Space</code></li>

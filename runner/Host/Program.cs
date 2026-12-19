@@ -8,7 +8,7 @@ public static partial class Host
 {
     static readonly Dictionary<string, byte[]> given = new(StringComparer.OrdinalIgnoreCase), ready = new(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, Assembly> loaded = new(StringComparer.OrdinalIgnoreCase);
-    static Action<string, int, int, byte[]> addTexture; static Action<string, string> addText, addSave; static Action<string> setFiles, addClips;
+    static Action<string, int, int, byte[]> addTexture; static Action<string, string> addText, addSave; static Action<string> setFiles, addClips, quality; static Action<string, byte[]> addPack;
     static Action<string, string, Action<string>> boot; static Action<string> start; static Func<double, bool> frame; static Func<string> status; static Action<string, double, double, int, double> input;
 
     public static void Main() { }
@@ -37,15 +37,17 @@ public static partial class Host
         given.Clear();
         var t = Find("Runner").GetType("RainWeb.Runner");
         T Bind<T>(string n) where T : Delegate => t.GetMethod(n).CreateDelegate<T>();
-        setFiles = Bind<Action<string>>("SetFiles"); addClips = Bind<Action<string>>("AddClips"); addSave = Bind<Action<string, string>>("AddSave"); addTexture = Bind<Action<string, int, int, byte[]>>("AddTexture"); addText = Bind<Action<string, string>>("AddText");
+        setFiles = Bind<Action<string>>("SetFiles"); quality = Bind<Action<string>>("Quality"); addPack = Bind<Action<string, byte[]>>("AddPack"); addClips = Bind<Action<string>>("AddClips"); addSave = Bind<Action<string, string>>("AddSave"); addTexture = Bind<Action<string, int, int, byte[]>>("AddTexture"); addText = Bind<Action<string, string>>("AddText");
         boot = Bind<Action<string, string, Action<string>>>("Boot"); start = Bind<Action<string>>("Start"); frame = Bind<Func<double, bool>>("Frame"); input = Bind<Action<string, double, double, int, double>>("Input"); status = Bind<Func<string>>("Status");
     }
     [JSExport] public static void SetFiles(string list) => setFiles(list);
     [JSExport] public static void AddClips(string list) => addClips(list);
     [JSExport] public static void AddSave(string file, string text) => addSave(file, text);
+    [JSExport] public static void AddPack(string stamp, byte[] pack) => addPack(stamp, pack);
+    [JSExport] public static void Quality(string level) => quality(level);
     [JSExport] public static void AddTexture(string path, int w, int h, byte[] rgba) => addTexture(path, w, h, rgba);
     [JSExport] public static void AddText(string path, string text) => addText(path, text);
-    [JSExport] public static void Boot() => boot("/root", "/save", s => Console.WriteLine(s));
+    [JSExport] public static void Boot() => boot("/game/streamingassets", "/save", s => Console.WriteLine(s));
     [JSExport] public static void Start(string room) => start(room);
     [JSExport] public static void Input(string codes, double x, double y, int buttons, double wheel) => input(codes, x, y, buttons, wheel);
     [JSExport] public static bool Frame(double ms) => frame(ms);

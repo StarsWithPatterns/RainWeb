@@ -157,6 +157,9 @@ public static class Texture2DP
 [Patch("UnityEngine.RenderTexture")]
 public static class RenderTextureP
 {
+    // Hidden pictures are never drawn into here, so one is as good as another. Effects that need them show nothing.
+    public static RenderTexture GetTemporary(RenderTextureDescriptor d) { var t = (RenderTexture)RuntimeHelpers.GetUninitializedObject(typeof(RenderTexture)); Tex.Size(t, d.width, d.height); return t; }
+    public static RenderTexture GetTemporaryImpl(int w, int h, int d, UnityEngine.Experimental.Rendering.GraphicsFormat f, int aa, RenderTextureMemoryless m, VRTextureUsage v, bool s) { var t = (RenderTexture)RuntimeHelpers.GetUninitializedObject(typeof(RenderTexture)); Tex.Size(t, w, h); return t; }
     public static void ctor_(RenderTexture t, int w, int h, int d) => Tex.Size(t, w, h);
     public static void ctor_(RenderTexture t, int w, int h, int d, RenderTextureFormat f) => Tex.Size(t, w, h);
     public static void ctor_(RenderTexture t, int w, int h, int d, RenderTextureFormat f, RenderTextureReadWrite r) => Tex.Size(t, w, h);

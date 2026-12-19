@@ -71,3 +71,9 @@ test('explains when only StreamingAssets was picked', async () => {
   assert.equal(dataFolder('StreamingAssets'), '');
   assert.equal(dataFolder('RainWorld_Data/StreamingAssets'), 'RainWorld_Data');
 });
+test('takes the mods that come with the game and leaves the others', async () => {
+  const sa = 'RainWorld_Data/StreamingAssets/';
+  const extra = ['mods/moreslugcats/modinfo.json', 'mods/devtools/modinfo.json', 'mods/watcher/modinfo.json', 'mods/someones-mod/modinfo.json', 'mergedmods/world/regions.txt'].map(p => f(SA + p));
+  const root = VFS.fromFileList([...install, ...extra]), got = await collect(root, await root.sub('RainWorld_Data/StreamingAssets'), 'RainWorld_Data/StreamingAssets');
+  assert.deepEqual(got.files.map(x => x[0]).filter(p => /^m/.test(p)), ['mods/devtools/modinfo.json', 'mods/moreslugcats/modinfo.json']);
+});

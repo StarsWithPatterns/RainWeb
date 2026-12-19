@@ -2,6 +2,7 @@ import { VFS } from './vfs.js';
 import { Game, findStreamingAssets } from './gamedata.js';
 import { parseRoom, parseRoomHeader, parseKeyValues, TILE_PX, CAMERA_W, CAMERA_H, FEATURE } from './parsers.js';
 import * as pack from './pack.js';
+import { remove } from './store.js';
 import { Player, collect, toStore } from '../game/play.js';
 import { drawGeometry, drawCameraFrames, fileToImageData, imageDataToCanvas, decodeLevel } from './render.js';
 
@@ -46,7 +47,7 @@ async function ready() {
 }
 // Uses a newly chosen folder right away, and copies what the game needs into the browser in the meantime.
 async function choose(vfs, name) {
-  copying?.cancel(); copying = null; picked = null; game = null; player.stop(); show(null); tell('Looking through the folder…');
+  copying?.cancel(); copying = null; picked = null; game = null; if (player.open) player.close(); player.stop(); show(null); tell('Looking through the folder…');
   try {
     picked = vfs; const found = await ready(), got = await collect(vfs, found.vfs, found.path, n => tell(`Looking through the folder… ${n} files`));
     show(name); if (!pack.supported()) { tell('This browser cannot save the files, so you will need to choose the folder each time.'); return; }
@@ -72,8 +73,15 @@ loader.start.addEventListener('click', async () => {
   if (!copying) tell(''); loader.start.blur();
   try { const found = await ready(); await player.play(picked, found.vfs, found.path, /[#&]room=([\w@]+)/.exec(location.hash)?.[1] ?? ''); } catch (err) { tell(err.message, true); }
 });
-loader.forget.addEventListener('click', async () => { copying?.cancel(); copying = null; player.stop(); picked = null; game = null; await pack.remove(); show(null); tell(''); });
-pack.load().then(p => { if (p && !picked && !copying) { picked = VFS.fromFileList(p.files); show(p.name, p.size); } });
+loader.forget.addEventListener('click', async () => { copying?.cancel(); copying = null; player.stop(); picked = null; game = null; await pack.remove(); await remove('mods').catch(() => {}); show(null); tell(''); });
+pack.load().then(p => { if (p && !picked && !copying) { picked = VFS.fromFileList(p.files); show(p.name, p.size); if (!p.files.some(f => f.path.includes('/StreamingAssets/mods/'))) tell('Choose the game folder once more to add Downpour and Dev Tools. The files saved by the older version of this page do not include them.'); } });
+
+// Performance settings, kept in this browser.
+const perf = { scale: $('set-scale'), fps: $('set-fps'), quality: $('set-quality'), sharp: $('set-sharp') };
+try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('performance') ?? '{}'))) if (perf[k]) { if (k === 'sharp') perf[k].checked = v; else if ([...perf[k].options].some(o => o.value === String(v))) perf[k].value = v; } } catch { /* unreadable settings are ignored */ }
+const perfNow = () => ({ scale: +perf.scale.value, fps: +perf.fps.value, quality: perf.quality.value, sharp: perf.sharp.checked });
+const perfChanged = () => { const p = perfNow(); try { localStorage.setItem('performance', JSON.stringify(p)); } catch { /* private window */ } player.set(p); };
+for (const el of Object.values(perf)) el.addEventListener('change', perfChanged);
 
 // Dropping the folder on the page works too.
 document.addEventListener('dragover', e => e.preventDefault());
@@ -486,6 +494,7 @@ els.fit.addEventListener('click', () => current?.kind === 'room' && fitTo(...roo
 const player = new Player({
   panel: $('game'), screen: $('game-screen'), message: $('game-message'), status: $('game-status'), close: $('game-close'), full: $('game-full'),
 });
+player.set(perfNow());
 $('play').addEventListener('click', e => {
   e.currentTarget.blur();
   const c = current;

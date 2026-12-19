@@ -9,7 +9,7 @@ namespace RainWeb.Shim;
 
 public static class Env
 {
-    public static string StreamingAssets = "/root", Persistent = "/save";
+    public static string StreamingAssets = "/game/streamingassets", Persistent = "/save";
     public static float DeltaTime = 1f / 40f; public static int Frame; public static double Clock;
     public static bool QuitRequested; public static Action<string> Sink = Console.WriteLine;
     public static bool Verbose; public static int LogCount; public static int Errors;
@@ -245,3 +245,5 @@ public static class CameraP
     public static Camera get_main() => main ??= new GameObject("Camera").AddComponent<Camera>();
     public static UnityEngine.Rendering.CommandBuffer[] GetCommandBuffers(Camera c, UnityEngine.Rendering.CameraEvent e) => Array.Empty<UnityEngine.Rendering.CommandBuffer>();
 }
+
+[Patch("UnityEngine.MonoBehaviour")] public static class MonoBehaviourP { public static Coroutine StartCoroutine(MonoBehaviour b, System.Collections.IEnumerator e) => null; public static void StopCoroutine(MonoBehaviour b, Coroutine c) { } }

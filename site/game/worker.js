@@ -10,20 +10,21 @@ const LOOSE = ['palettes/noise', 'palettes/noise2', 'palettes/textgradient', 'pa
 const wanted = path => path.startsWith('atlases/') ? !/font.*(chi|jap|kor|rus|tha)|ps4glyphs|copy/.test(path) : LOOSE.includes(path);
 
 let host, renderer, blobs, opened, running = false, last = 0, frames = 0, since = 0;
+let settings = { scale: 1, fps: 0, quality: '' }, next = 0;
 const input = { codes: new Set(), tapped: new Set(), x: -1, y: -1, buttons: 0, clicked: 0, wheel: 0 };
 const say = text => postMessage({ type: 'progress', text });
 const bytes = async f => new Uint8Array(await f.arrayBuffer());
 const breathe = () => new Promise(r => setTimeout(r, 30));
 
-async function load({ canvas, room, dlls, data, files, bundles, saves }) {
+async function load({ canvas, room, dlls, data, files, bundles, saves, mods, settings: set }) {
   blobs = files.map(f => f[1]);
   const sync = new FileReaderSync(), shaders = files.filter(([p]) => p.startsWith('shaders/')).map(([p, f]) => { let t; return [p, () => t ??= sync.readAsText(f)]; });
-  renderer = new Renderer(canvas, shaders);
+  settings = { ...settings, ...set }; renderer = new Renderer(canvas, shaders, settings.scale);
   say('Starting .NET…');
   const rt = await dotnet.create();
   rt.setModuleImports('rainweb', {
     upload: (...a) => renderer.upload(...a), layer: (...a) => renderer.layer(...a), global: (...a) => renderer.global(...a), globalArray: (...a) => renderer.globalArray(...a), globalTexture: (...a) => renderer.globalTexture(...a), keyword: (...a) => renderer.keyword(...a),
-    sound: text => postMessage({ type: 'sound', text }), save: (file, text) => postMessage({ type: 'save', file, text }),
+    sound: text => postMessage({ type: 'sound', text }), save: (file, text) => postMessage({ type: 'save', file, text }), keepPack: (stamp, view) => postMessage({ type: 'mods', stamp, pack: view.slice() }),
     // The game expects files at once. Workers can do that.
     open: id => { opened = new Uint8Array(new FileReaderSync().readAsArrayBuffer(blobs[id])); return opened.length; },
     read: view => { view.set(opened); opened = null; },
@@ -39,6 +40,7 @@ async function load({ canvas, room, dlls, data, files, bundles, saves }) {
 
   host.SetFiles(files.map(f => f[0]).join('\n'));
   for (const [file, text] of saves) host.AddSave(file, text);
+  if (mods) host.AddPack(mods.stamp, mods.pack);
   say('Unpacking sprites…');
   const byName = new Map(data.map(([n, f]) => [n.toLowerCase(), f]));
   const res = await UnityResources.open(async n => byName.get(n.toLowerCase()) ?? null);
@@ -55,13 +57,14 @@ async function load({ canvas, room, dlls, data, files, bundles, saves }) {
   }
   say('Starting the game…'); await breathe();
   t = performance.now(); host.Boot(); console.log(`booted in ${Math.round(performance.now() - t)} ms`);
-  host.Start(room); postMessage({ type: 'playing' }); go();
+  host.Quality(settings.quality); host.Start(room); postMessage({ type: 'playing' }); go();
 }
 
 function go() { if (running) return; running = true; last = since = performance.now(); frames = 0; requestAnimationFrame(step); }
 
 function step(now) {
   if (!running) return;
+  if (settings.fps) { const gap = 1000 / settings.fps; if (now < next - 2) { requestAnimationFrame(step); return; } next = Math.max(next + gap, now); }
   let on;
   try {
     // A quick tap between two frames still counts as a press.
@@ -84,6 +87,7 @@ onmessage = ({ data: m }) => {
   if (m.type === 'load') load(m).catch(fail);
   else if (m.type === 'key') { if (m.down) { input.codes.add(m.code); input.tapped.add(m.code); } else input.codes.delete(m.code); }
   else if (m.type === 'mouse') { input.x = m.x; input.y = m.y; input.buttons = m.buttons; input.clicked |= m.buttons; input.wheel += m.wheel ?? 0; }
+  else if (m.type === 'settings') { const was = settings; settings = { ...settings, ...m.settings }; if (renderer && was.scale !== settings.scale) renderer.resize(settings.scale); if (host && was.quality !== settings.quality) host.Quality(settings.quality); }
   else if (m.type === 'release') { input.codes.clear(); input.buttons = 0; }
   else if (m.type === 'start') { try { host.Start(m.room); go(); } catch (e) { fail(e); } }
   else if (m.type === 'pause') running = false;

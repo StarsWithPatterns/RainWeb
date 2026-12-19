@@ -14,3 +14,4 @@ test-results/
 
 # Modified copies of game code made while building the runner.
 runner/patched/
+runner/opened/

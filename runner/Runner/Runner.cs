@@ -18,6 +18,7 @@ static partial class Page
     [JSImport("globalTexture", "rainweb")] public static partial void GlobalTexture(string name, int texture);
     [JSImport("keyword", "rainweb")] public static partial void Keyword(string name, bool on);
     [JSImport("sound", "rainweb")] public static partial void Sound(string commands);
+    [JSImport("keepPack", "rainweb")] public static partial void KeepPack(string stamp, [JSMarshalAs<JSType.MemoryView>] Span<byte> pack);
     [JSImport("save", "rainweb")] public static partial void Save(string file, string text);
     [JSImport("open", "rainweb")] public static partial int Open(int file);
     [JSImport("read", "rainweb")] public static partial void Read([JSMarshalAs<JSType.MemoryView>] Span<byte> into);
@@ -31,17 +32,22 @@ public static class Runner
     public static void AddTexture(string path, int w, int h, byte[] rgba) { var t = new Texture2D(w, h); Tex.LoadRaw(t, w, h, rgba); ResourcesP.Textures[path] = t; }
     public static void AddText(string path, string text) => ResourcesP.Texts[path] = text;
     public static void AddClips(string list) => Sound.AddClips(list);
-    public static void AddSave(string file, string text) => WebSave.Load(file, text);
+    public static void AddSave(string file, string text) { if (file.StartsWith("disk/")) disk[file[5..]] = text; else WebSave.Load(file, text); }
+    static readonly Dictionary<string, string> disk = new();
+    // What an earlier visit made by merging mods, so that it does not have to happen again.
+    public static void AddPack(string stamp, byte[] pack) { packStamp = stamp; merged = pack; }
+    static string packStamp; static byte[] merged; public static Action<string, byte[]> KeepPack = (_, _) => { };
     public static void SetFiles(string list)
     {
         Files.SetIndex(list);
         Files.Read = id => { var b = new byte[Page.Open(id)]; if (b.Length > 0) Page.Read(b); return b; };
-        WebSave.Keep = Page.Save;
+        WebSave.Keep = Page.Save; Files.Keep = (name, text) => Page.Save("disk/" + name, text);
     }
 
     public static void Boot(string root, string save, Action<string> log)
     {
-        Env.Sink = log; Env.StreamingAssets = root; Env.Persistent = save; Directory.CreateDirectory(save);
+        Env.Sink = log; Env.StreamingAssets = root; Env.Persistent = save; Directory.CreateDirectory(save); Directory.CreateDirectory(root);
+        foreach (var (name, text) in disk) Files.Restore(name, text);
         Thread.CurrentThread.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         UnityEngine.Random.InitState(Environment.TickCount);
         rw = new RainWorld(); Custom.rainWorld = rw;
@@ -52,15 +58,43 @@ public static class Runner
         f._cameraImage = (UnityEngine.UI.RawImage)RuntimeHelpers.GetUninitializedObject(typeof(UnityEngine.UI.RawImage));
         var fp = new FutileParams(true, true, true, true); fp.AddResolutionLevel(1366f, 1f, 1f, ""); fp.origin = new Vector2(0, 0); f.Init(fp);
         rw.persistentData = new PersistentData(rw); rw.options = new Options(rw); rw.inGameTranslator = new InGameTranslator(rw);
-        rw.options.LoadOptions(); rw.options.dlcTutorialShown = rw.options.remixTutorialShown = true; // a notice about mods, which do not load here
+        rw.options.optionsFile = new WebSave("options"); rw.options.optionsFileCanSave = true; rw.options.LoadOptions(); rw.options.Load();
+        rw.options.dlcTutorialShown = rw.options.remixTutorialShown = true;
+        // Steam only puts the expansion in the folder of someone who owns it.
+        if (Files.Directory_Exists(Path.Combine(root, "mods", "moreslugcats", "world")) && !rw.dlcsInstalled.Contains("downpour")) rw.dlcsInstalled.Add("downpour");
         rw.inGameTranslator.LoadShortStrings();
         RainWorld.worldVersion = int.Parse(Files.File_ReadAllText(Path.Combine(root, "world", "worldversion.txt")).Trim());
         RainWorld.LoadIndexMapsIntoMemory(RainWorld.worldVersion);
         rw.rewiredDelegateFunc = (_, _) => { };
-        ExtEnumInitializer.InitTypes(); StaticWorld.InitStaticWorld();
+        if (merged != null && packStamp == Files.Stamp()) Files.Rewrite(merged); else merged = null;
+        ModManager.RefreshModsLists(rw); ExtEnumInitializer.InitTypes();
         rw.ProcessManagerInitializsation(); rw.started = true;
-        rw.progression ??= new PlayerProgression(rw, true, false); KeepSave();
+        if (ModManager.ActiveMods.Count > 0)
+        {
+            if (merged == null) { rw.progression ??= new PlayerProgression(rw, true, false); Merge(); rw.progression = null; }
+            rw.LoadModResources(); rw.PreModsInit(); rw.OnModsInit(); rw.PostModsInit(); rw.options.Load(); // names that belong to mods can be read now
+        }
+        else { rw.PreModsInit(); rw.PostModsInit(); }
+        merged = null; StaticWorld.InitStaticWorld();
+        rw.progression ??= new PlayerProgression(rw, true, false); KeepSave(); rw.ReadTokenCache();
         new GameObject("sounds").AddComponent(typeof(AudioSourcePool)); rw.processManager.InitSoundLoader(); rw.processManager.soundLoader.Update();
+    }
+    // The game combines the files of its enabled mods when they are switched on. Do it again when that result is missing.
+    static void Merge()
+    {
+        var a = new ModManager.ModApplyer(rw.processManager, ModManager.InstalledMods.Select(m => m.enabled).ToList(), ModManager.InstalledMods.Select(m => m.loadOrder).ToList());
+        a.Start(true); for (int i = 0; i < 100000 && !a.IsFinished(); i++) { ThreadShim.Pump(); a.Update(); }
+        if (!a.WasSuccessful()) Env.Log("error", "mods could not be combined: " + a.applyError);
+        rw.processManager.enableModsOnProcessSwitch = rw.processManager.disableModsOnProcessSwitch = null;
+        // The list of where the collectible tokens are, one file for each region.
+        var todo = AssetManager.ResolveFilePath(Path.Combine("World", "IndexMaps", "recomputetokencache.txt")); if (!Files.File_Exists(todo)) return;
+        rw.ClearTokenCacheInMemory(); foreach (var region in Files.File_ReadAllLines(AssetManager.ResolveFilePath(Path.Combine("World", "regions.txt")))) rw.BuildTokenCache(true, region);
+        Files.File_Delete(todo);
+    }
+    static void KeepMods()
+    {
+        var pm = rw.processManager; if (!ModApplyerP.Changed || pm.currentMainLoop is Menu.ModdingMenu || pm.enableModsOnProcessSwitch != null || pm.upcomingProcess != null) return;
+        ModApplyerP.Changed = false; var pack = Files.Written(); if (browser) Page.KeepPack(Files.Stamp(), pack); else KeepPack(Files.Stamp(), pack);
     }
     // Gives the game a save file to work with whenever it starts a new progression.
     static void KeepSave()
@@ -68,7 +102,11 @@ public static class Runner
         var p = rw.progression; if (p == null || p.saveFileDataInMemory != null) return;
         var file = new WebSave(rw.options.GetSaveFileName_SavOrExp()); if (!file.Contains("save")) file.Set("save", "", 0);
         p.saveFileDataInMemory = file; p.requestLoad = false; p.LoadProgression();
+        if (!p.progressionLoaded) { p.progressionLoadedResult = PlayerProgression.ProgressionLoadResult.SUCCESS_LOAD_EXISTING_FILE; p.progressionLoaded = true; }
     }
+
+    // LOW, MEDIUM or HIGH, or empty to leave the game's own setting alone.
+    public static void Quality(string level) { if (level != "") rw.options.quality = new Options.Quality(level); rw.InitGlobalShaderKeywords(); }
 
     // An empty name opens the main menu. Otherwise slugcat starts in that room. For testing, "SU_A22@30" makes the rain come in 30 seconds.
     public static void Start(string room)
@@ -96,7 +134,7 @@ public static class Runner
         Env.Advance((float)Math.Clamp(ms / 1000, 0.001, 0.075));
         if (rainIn >= 0 && rw.processManager.currentMainLoop is RainWorldGame { world.rainCycle: { } cycle }) { cycle.timer = Math.Max(0, cycle.cycleLength - rainIn * 40); rainIn = -1; }
         // Unity logs an error inside an update and carries on with the next one. Do the same.
-        try { ThreadShim.Pump(); KeepSave(); rw.processManager.Update(Env.DeltaTime); if (theme && rw.processManager.musicPlayer is { } music) { theme = false; music.RequestIntroRollMusic(); } } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
+        try { ThreadShim.Pump(); KeepSave(); KeepMods(); if (rw.LoadModResourcesCheck) rw.LoadModResources(); rw.processManager.Update(Env.DeltaTime); if (theme && rw.processManager.musicPlayer is { } music) { theme = false; music.RequestIntroRollMusic(); } } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
         try { Futile.instance.Update(); Futile.instance.LateUpdate(); Submit(); } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
         if (browser && Sound.Flush() is { } commands) Page.Sound(commands);
         return !Env.QuitRequested;

@@ -11,8 +11,8 @@ const VITAL = new Set(['Futile/Basic', 'Futile/LevelColor', 'Futile/EdgeFade', '
 
 export class Renderer {
   // sources: [path, () => text] for every shader file the player has
-  constructor(canvas, sources) {
-    canvas.width = WIDTH; canvas.height = HEIGHT;
+  constructor(canvas, sources, scale = 1) {
+    this.canvas = canvas;
     const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
     if (!gl) throw new Error('This browser does not support WebGL2.');
     this.parallel = gl.getExtension('KHR_parallel_shader_compile');
@@ -26,11 +26,16 @@ export class Renderer {
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     [[3, 0], [2, 1], [4, 2]].forEach(([n, i]) => { gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[i]); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.index);
-    this.target = this.blank(WIDTH, HEIGHT); this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.target, 0);
+    this.fbo = gl.createFramebuffer(); this.resize(scale);
     const flat = (...c) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(c)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); return { gl: t, w: 1, h: 1 }; };
     this.plain = { white: flat(255, 255, 255, 255), black: flat(0, 0, 0, 0), gray: flat(128, 128, 128, 128), grey: flat(128, 128, 128, 128), bump: flat(128, 128, 255, 255) };
     for (const n of FIRST) this.shader(n, []);
+  }
+  // The game always lays things out for 1366 by 768. A smaller picture has fewer pixels to work out.
+  resize(scale) {
+    const gl = this.gl, w = this.w = Math.round(WIDTH * scale), h = this.h = Math.round(HEIGHT * scale); this.canvas.width = w; this.canvas.height = h;
+    if (this.target) gl.deleteTexture(this.target); for (const g of this.grabs.values()) gl.deleteTexture(g.gl); this.grabs.clear();
+    this.target = this.blank(w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.target, 0);
   }
   blank(w, h) {
     const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
@@ -117,17 +122,17 @@ export class Renderer {
   keyword(name, on) { if (on) this.keywords.add(name); else this.keywords.delete(name); }
 
   begin(seconds) {
-    const gl = this.gl; this.time = seconds; this.version++; this.grabbed = new Set(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, WIDTH, HEIGHT);
+    const gl = this.gl; this.time = seconds; this.version++; this.grabbed = new Set(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, this.w, this.h);
     gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.bindVertexArray(this.vao);
   }
   end() {
     const gl = this.gl; gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-    gl.blitFramebuffer(0, 0, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.blitFramebuffer(0, 0, this.w, this.h, 0, 0, this.w, this.h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   }
   grab({ grab, named }) {
     if (named && this.grabbed.has(grab)) return; this.grabbed.add(grab);
-    const gl = this.gl; let t = this.grabs.get(grab); if (!t) this.grabs.set(grab, t = { gl: this.blank(WIDTH, HEIGHT), w: WIDTH, h: HEIGHT });
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.gl); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, WIDTH, HEIGHT);
+    const gl = this.gl; let t = this.grabs.get(grab); if (!t) this.grabs.set(grab, t = { gl: this.blank(this.w, this.h), w: WIDTH, h: HEIGHT });
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.gl); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, this.w, this.h);
   }
   factor(f) {
     const gl = this.gl; return { one: gl.ONE, zero: gl.ZERO, srccolor: gl.SRC_COLOR, srcalpha: gl.SRC_ALPHA, dstcolor: gl.DST_COLOR, dstalpha: gl.DST_ALPHA, oneminussrccolor: gl.ONE_MINUS_SRC_COLOR, oneminussrcalpha: gl.ONE_MINUS_SRC_ALPHA, oneminusdstcolor: gl.ONE_MINUS_DST_COLOR, oneminusdstalpha: gl.ONE_MINUS_DST_ALPHA }[f.toLowerCase()];

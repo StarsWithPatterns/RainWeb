@@ -2,13 +2,16 @@
 // and passes keys, mouse and sound between the two.
 import { Mixer } from './mixer.js';
 import { BUNDLES } from './sounds.js';
-import { getAll, put } from '../js/store.js';
+import { get, getAll, put } from '../js/store.js';
 
 const WIDTH = 1366, HEIGHT = 768;
 const DATA = ['globalgamemanagers', 'resources.assets', 'resources.assets.resS', 'sharedassets0.assets'];
-// Parts of StreamingAssets that are not read as loose files. Mods and the paid expansions are not supported yet.
-const LEAVE = new Set(['mods', 'mergedmods', 'assetbundles', 'aa', 'eos']);
-const GAME_KEYS = /^(Arrow|Key|Digit|Space|Enter|Escape|Backspace|Tab|Shift)/;
+// Parts of StreamingAssets that are not read as loose files. Of the mods, only those the makers ship with the game are used.
+const LEAVE = new Set(['mergedmods', 'assetbundles', 'aa', 'eos']);
+const MODS = new Set(['devtools', 'expedition', 'jollycoop', 'moreslugcats', 'rwremix', 'versioning']);
+// Every key can be given a job in the game, except those the browser or the computer needs.
+const GAME_KEYS = /^(?!F\d|Meta|OS|ContextMenu|PrintScreen|ScrollLock|NumLock|Pause|Audio|Media|Browser|Launch)\w/;
+const WITH_CTRL = /^(Arrow|Space|Control|Shift|Alt)/;
 
 // Splits where StreamingAssets was found into the folder above it, which holds the game code.
 export function dataFolder(path) {
@@ -20,7 +23,7 @@ async function walk(vfs, dir, out, tick) {
   const jobs = [];
   for (const n of await vfs.list(dir)) {
     const path = dir ? `${dir}/${n.name}` : n.name;
-    if (n.kind === 'directory') { if (dir || !LEAVE.has(n.name.toLowerCase())) jobs.push(walk(vfs, path, out, tick)); }
+    if (n.kind === 'directory') { const l = n.name.toLowerCase(); if (dir ? dir.toLowerCase() !== 'mods' || MODS.has(l) : !LEAVE.has(l)) jobs.push(walk(vfs, path, out, tick)); }
     else jobs.push(n.getFile().then(f => { out.push([path.toLowerCase(), f]); if (out.length % 250 === 0) tick(out.length); }));
   }
   await Promise.all(jobs);
@@ -65,16 +68,20 @@ export class Player {
   get open() { return !this.els.panel.hidden; }
   post(m) { this.worker?.postMessage(m); }
   key(e, down) {
-    if (!this.open || e.ctrlKey || e.metaKey || e.altKey || !GAME_KEYS.test(e.code)) return;
+    if (!this.open || !GAME_KEYS.test(e.code)) return;
+    if (down && (e.metaKey || (e.ctrlKey || e.altKey) && !WITH_CTRL.test(e.code))) return; // leave shortcuts such as Ctrl+R alone
     e.preventDefault(); if (!e.repeat) this.post({ type: 'key', code: e.code, down });
   }
   mouse(e, wheel = 0) {
     const r = this.els.screen.getBoundingClientRect(), k = Math.min(r.width / WIDTH, r.height / HEIGHT);
     const x = (e.clientX - r.left - (r.width - WIDTH * k) / 2) / k, y = HEIGHT - (e.clientY - r.top - (r.height - HEIGHT * k) / 2) / k;
-    this.post({ type: 'mouse', x, y, buttons: (e.buttons & 1) | (e.buttons & 2), wheel });
+    this.post({ type: 'mouse', x, y, buttons: e.buttons & 7, wheel });
   }
   say(text, error = false) { this.els.message.hidden = !text; this.els.message.textContent = text ?? ''; this.els.message.classList.toggle('error', error); }
   sleep(yes) { this.post({ type: yes ? 'pause' : 'resume' }); if (yes) this.mixer?.pause(); else this.mixer?.resume(); }
+
+  // { scale, fps, quality, sharp }. Can change while the game runs.
+  set(settings) { this.settings = settings; this.els.screen.classList.toggle('sharp', settings.sharp); this.post({ type: 'settings', settings }); }
 
   // room: where to start, or an empty string for the main menu.
   async play(root, sa, saPath, room = '') {
@@ -87,6 +94,7 @@ export class Player {
     const sound = new AudioContext(); sound.resume();
     try {
       const { player, bundles, ...got } = await collect(root, sa, saPath, n => this.say(`Finding the game files… ${n}`));
+      const mods = await get('mods').catch(() => null);
       const saves = (await getAll('save:').catch(() => [])).map(([k, v]) => [k.slice(5), v]);
       if (this.run !== run) return;
       const canvas = document.createElement('canvas'); this.els.screen.replaceChildren(canvas);
@@ -96,13 +104,14 @@ export class Player {
       this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.root = root;
       this.worker.onmessage = ({ data: m }) => this.heard(m);
       this.worker.onerror = e => this.say(`The game could not start: ${e.message ?? 'unknown error'}`, true);
-      this.worker.postMessage({ type: 'load', canvas: off, room, bundles, saves, ...got }, [off]);
+      this.worker.postMessage({ type: 'load', canvas: off, room, bundles, saves, mods, settings: this.settings, ...got }, [off]);
     } catch (e) { console.error(e); sound.close(); this.say(e.message, true); }
   }
   heard(m) {
     if (m.type === 'progress') this.say(m.text);
     else if (m.type === 'sound') this.mixer?.run(m.text);
     else if (m.type === 'save') put(`save:${m.file}`, m.text).catch(e => console.warn('could not keep the save', e));
+    else if (m.type === 'mods') put('mods', { stamp: m.stamp, pack: m.pack }).catch(e => console.warn('could not keep the combined mods', e));
     else if (m.type === 'playing') { this.ready = true; this.say(''); if (!this.open || document.hidden) this.sleep(true); }
     else if (m.type === 'quit') this.close();
     else if (m.type === 'error') { this.say(`The game stopped: ${m.text}`, true); this.mixer?.close(); this.mixer = null; this.worker?.terminate(); this.worker = null; this.ready = false; }

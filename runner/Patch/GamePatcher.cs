@@ -19,7 +19,7 @@ public static class GamePatcher
         "UnityEngine.GameCenterModule;UnityEngine.ScreenCaptureModule;UnityEngine.AssetBundleModule;UnityEngine.IMGUIModule;UnityEngine.TextRenderingModule").Split(';');
     public static string[] Unused = [];
     // Types whose private methods the runner calls.
-    static readonly string[] Open = ["Futile", "Options", "PlayerProgression", "ProcessManager", "RainWorld", "InGameTranslator"];
+    static readonly string[] Open = ["Futile", "Options", "PlayerProgression", "ProcessManager", "RainWorld", "InGameTranslator", "Menu.InputOptionsMenu", "Menu.InputOptionsMenu/InputSelectButton"];
 
     sealed class Resolver(Func<string, byte[]> get) : BaseAssemblyResolver
     {
@@ -51,9 +51,7 @@ public static class GamePatcher
                 patches.TryGetValue(t.FullName, out var ps);
                 if (game)
                 {   // lets the runner read the sprite batches directly
-                    if (t.IsNested) t.IsNestedPublic = true; else t.IsPublic = true;
-                    foreach (var f in t.Fields) f.IsPublic = true;
-                    if (Open.Contains(t.FullName)) foreach (var me in t.Methods) if (!me.IsVirtual) me.IsPublic = true;
+                    Open1(t);
                 }
                 foreach (var me in t.Methods.ToList())
                 {
@@ -70,6 +68,18 @@ public static class GamePatcher
         }
         foreach (var (name, m) in mods) { var o = new MemoryStream(); m.Write(o); done(name, o.ToArray()); }
         Unused = patches.Values.SelectMany(p => p.Methods).Where(x => x.IsPublic && !x.IsConstructor && !used.Contains(x.FullName)).Select(x => x.FullName).ToArray();
+    }
+
+    static void Open1(TypeDefinition t)
+    {
+        if (t.IsNested) t.IsNestedPublic = true; else t.IsPublic = true;
+        foreach (var f in t.Fields) if (!t.Events.Any(e => e.Name == f.Name)) f.IsPublic = true;
+        if (Open.Contains(t.FullName)) foreach (var me in t.Methods) if (!me.IsVirtual) me.IsPublic = true;
+    }
+    public static byte[] OpenUp(byte[] dll, Func<string, byte[]> get)
+    {
+        var m = ModuleDefinition.ReadModule(new MemoryStream(dll), new ReaderParameters { AssemblyResolver = new Resolver(get), InMemory = true }); foreach (var t in m.GetTypes()) Open1(t);
+        var o = new MemoryStream(); m.Write(o); return o.ToArray();
     }
 
     static string Norm(TypeReference t) => t.FullName.Replace("!!0", "T");
@@ -130,7 +140,8 @@ public static class GamePatcher
     static void RedirectFiles(ModuleDefinition m, MethodDefinition me, TypeDefinition files)
     {
         foreach (var i in me.Body.Instructions)
-            if (i.Operand is MethodReference q && (q.DeclaringType.FullName is "System.IO.File" or "System.IO.Directory"))
+            if (i.OpCode == OpCodes.Newobj && i.Operand is MethodReference { DeclaringType.FullName: "System.IO.DirectoryInfo" }) { i.OpCode = OpCodes.Call; i.Operand = m.ImportReference(files.Methods.First(x => x.Name == "DirectoryInfo_New")); }
+            else if (i.Operand is MethodReference q && (q.DeclaringType.FullName is "System.IO.File" or "System.IO.Directory" or "System.Security.Cryptography.MD5"))
             {
                 var s = files.Methods.FirstOrDefault(x => x.Name == q.DeclaringType.Name + "_" + q.Name && x.Parameters.Count == q.Parameters.Count && x.Parameters.Zip(q.Parameters).All(z => z.First.ParameterType.FullName == z.Second.ParameterType.FullName));
                 if (s != null) i.Operand = m.ImportReference(s);

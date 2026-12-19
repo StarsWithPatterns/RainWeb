@@ -9,7 +9,9 @@ public static class Files
 {
     public static Func<int, byte[]> Read = _ => throw new FileNotFoundException();
     static readonly Dictionary<string, int> files = new(); static readonly Dictionary<string, List<string>> inDir = new(), dirsIn = new();
-    static bool used;
+    static readonly HashSet<string> gone = new(); static bool used;
+    // Text the game writes to its own data folder (Remix settings and so on) is kept by the page.
+    public static Action<string, string> Keep = (_, _) => { };
 
     // Lower-case paths relative to StreamingAssets, one per line. The line number is the file's id.
     public static void SetIndex(string list)
@@ -29,14 +31,16 @@ public static class Files
     {
         if (!used || p == null) return null;
         p = p.Replace('\\', '/').ToLowerInvariant(); while (p.Contains("//")) p = p.Replace("//", "/");
-        var root = Env.StreamingAssets.ToLowerInvariant(); if (!p.StartsWith(root)) return null;
+        var root = Env.StreamingAssets.Replace('\\', '/').ToLowerInvariant(); if (!p.StartsWith(root)) return null;
         return p[root.Length..].Trim('/');
     }
-    static byte[] Bytes(string p) { if (System.IO.File.Exists(p)) return System.IO.File.ReadAllBytes(p); return In(p) is { } k && files.TryGetValue(k, out var id) ? Read(id) : System.IO.File.ReadAllBytes(p); }
+    static byte[] Bytes(string p) { if (System.IO.File.Exists(p)) return System.IO.File.ReadAllBytes(p); return In(p) is { } k && Has(k) && files.TryGetValue(k, out var id) ? Read(id) : System.IO.File.ReadAllBytes(p); }
     static string Text(string p, Encoding e) { using var r = new StreamReader(new MemoryStream(Bytes(p)), e, true); return r.ReadToEnd(); }
-    static string Full(string k) => Env.StreamingAssets + "/" + k;
+    static bool Has(string k) => files.ContainsKey(k) && !gone.Contains(k);
+    static string Full(string k) => Norm(Env.StreamingAssets + "/" + k);
+    static string Norm(string p) => p.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
 
-    public static bool File_Exists(string p) => System.IO.File.Exists(p) || In(p) is { } k && files.ContainsKey(k);
+    public static bool File_Exists(string p) => System.IO.File.Exists(p) || In(p) is { } k && Has(k);
     public static byte[] File_ReadAllBytes(string p) => Bytes(p);
     public static string File_ReadAllText(string p) => Text(p, Encoding.UTF8);
     public static string File_ReadAllText(string p, Encoding e) => Text(p, e);
@@ -47,17 +51,60 @@ public static class Files
         while (r.ReadLine() is { } s) l.Add(s);
         return l.ToArray();
     }
-    public static void File_WriteAllText(string p, string s) { Make(p); System.IO.File.WriteAllText(p, s); }
+    public static void File_WriteAllText(string p, string s) { Make(p); System.IO.File.WriteAllText(p, s); Remember(p, s); }
+    public static void File_WriteAllText(string p, string s, Encoding e) { Make(p); System.IO.File.WriteAllText(p, s, e); Remember(p, s); }
+    public static void File_WriteAllLines(string p, string[] l) { Make(p); System.IO.File.WriteAllLines(p, l); }
+    public static void File_WriteAllLines(string p, IEnumerable<string> l) { Make(p); System.IO.File.WriteAllLines(p, l); }
+    public static void File_WriteAllBytes(string p, byte[] b) { Make(p); System.IO.File.WriteAllBytes(p, b); }
+    public static FileStream File_Create(string p) { Make(p); return System.IO.File.Create(p); }
+    public static void File_Copy(string a, string b) => File_Copy(a, b, false);
+    public static void File_Copy(string a, string b, bool over) { if (!over && System.IO.File.Exists(b)) throw new IOException("already there: " + b); var d = Bytes(a); Make(b); System.IO.File.WriteAllBytes(b, d); }
+    public static void File_Delete(string p) { if (System.IO.File.Exists(p)) System.IO.File.Delete(p); if (In(p) is { } k) gone.Add(k); }
+    static void Remember(string p, string s)
+    {
+        p = p.Replace('\\', '/'); while (p.Contains("//")) p = p.Replace("//", "/");
+        if (p.StartsWith(Env.Persistent + "/")) Keep(p[(Env.Persistent.Length + 1)..], s);
+    }
+    public static void Restore(string name, string s) { var p = Env.Persistent + "/" + name; Make(p); System.IO.File.WriteAllText(p, s); }
+    // Everything the game wrote inside its own folder: the result of merging mods. Kept so that it is made only once.
+    public static byte[] Written()
+    {
+        var o = new MemoryStream(); using var w = new BinaryWriter(o); var root = Env.StreamingAssets + "/mergedmods";
+        foreach (var f in System.IO.Directory.Exists(root) ? System.IO.Directory.GetFiles(root, "*", SearchOption.AllDirectories) : []) { var b = System.IO.File.ReadAllBytes(f); w.Write(f[(Env.StreamingAssets.Length + 1)..].Replace('\\', '/')); w.Write(b.Length); w.Write(b); }
+        w.Flush(); return o.ToArray();
+    }
+    public static void Rewrite(byte[] pack)
+    {
+        using var r = new BinaryReader(new MemoryStream(pack)); while (r.BaseStream.Position < pack.Length) { var p = Env.StreamingAssets + "/" + r.ReadString(); var b = r.ReadBytes(r.ReadInt32()); Make(p); System.IO.File.WriteAllBytes(p, b); }
+    }
+    // Changes when the player picks a different or updated game folder.
+    public static string Stamp() { uint h = 2166136261; foreach (var k in files.Keys) if (k.StartsWith("mods/")) foreach (var c in k) h = (h ^ c) * 16777619; return h.ToString("x8") + "-" + files.Count; }
+    // Some screens list a folder through DirectoryInfo, which only sees real files. Give them empty ones with the right names.
+    public static System.Security.Cryptography.MD5 MD5_Create() => new OwnMd5();
+    public static DirectoryInfo DirectoryInfo_New(string p)
+    {
+        if (System.IO.Directory.Exists(p) || In(p) is not { } k || !inDir.TryGetValue(k, out var l)) return new DirectoryInfo(p);
+        var to = "/listing/" + k; if (!System.IO.Directory.Exists(to)) { System.IO.Directory.CreateDirectory(to); foreach (var f in l) System.IO.File.WriteAllBytes(to + "/" + Path.GetFileName(f), []); }
+        return new DirectoryInfo(to);
+    }
     public static void File_AppendAllText(string p, string s) { Make(p); System.IO.File.AppendAllText(p, s); }
     public static StreamWriter File_CreateText(string p) { Make(p); return System.IO.File.CreateText(p); }
     static void Make(string p) { var d = Path.GetDirectoryName(p); if (!string.IsNullOrEmpty(d)) System.IO.Directory.CreateDirectory(d); }
     public static bool Directory_Exists(string p) => System.IO.Directory.Exists(p) || In(p) is { } k && inDir.ContainsKey(k);
-    static string[] Merge(IEnumerable<string> a, string[] b) => a.Select(Full).Union(b.Select(x => x.Replace('\\', '/')), StringComparer.OrdinalIgnoreCase).ToArray();
+    static string[] Merge(IEnumerable<string> a, string[] b) => a.Select(Full).Union(b.Select(Norm), StringComparer.OrdinalIgnoreCase).ToArray();
     public static string[] Directory_GetFiles(string p)
     {
         bool real = System.IO.Directory.Exists(p); if (In(p) is not { } k || !inDir.TryGetValue(k, out var l)) return System.IO.Directory.GetFiles(p);
-        return Merge(l, real ? System.IO.Directory.GetFiles(p) : []);
+        return Merge(l.Where(Has), real ? System.IO.Directory.GetFiles(p) : []);
     }
+    public static string[] Directory_GetFiles(string p, string pattern) => Directory_GetFiles(p, pattern, SearchOption.TopDirectoryOnly);
+    public static string[] Directory_GetFiles(string p, string pattern, SearchOption o)
+    {
+        var real = System.IO.Directory.Exists(p) ? System.IO.Directory.GetFiles(p, pattern, o) : []; if (In(p) is not { } k || !inDir.ContainsKey(k)) return real;
+        var found = new List<string>(); void Walk(string d) { foreach (var f in inDir[d]) if (Has(f) && System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, Path.GetFileName(f))) found.Add(f); if (o == SearchOption.AllDirectories) foreach (var s in dirsIn[d]) Walk(s); }
+        Walk(k); return Merge(found, real);
+    }
+    public static IEnumerable<string> Directory_EnumerateFileSystemEntries(string p) => Directory_GetFiles(p).Concat(Directory_GetDirectories(p));
     public static string[] Directory_GetDirectories(string p)
     {
         bool real = System.IO.Directory.Exists(p); if (In(p) is not { } k || !dirsIn.TryGetValue(k, out var l)) return real ? System.IO.Directory.GetDirectories(p) : [];

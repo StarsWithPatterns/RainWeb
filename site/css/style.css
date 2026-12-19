@@ -63,6 +63,9 @@ button.ghost { background: transparent; border: 1px solid var(--line); }
 .card li { margin: 2px 0; }
 .card code { font-size: 12px; }
 .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.settings { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; font-size: 14px; }
+.settings select { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; max-width: 250px; }
+.settings input { justify-self: end; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
 #loader-status { margin: 12px 0 0; }
 #loader-status.error { color: #ff8a80; }
 
@@ -106,6 +109,7 @@ html:has(.game:not([hidden])) { overflow: hidden; }
 .game { position: fixed; inset: 0; z-index: 10; background: #000; display: grid; place-items: center; }
 #game-screen { position: absolute; inset: 0; }
 #game-screen canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+#game-screen.sharp canvas { image-rendering: pixelated; }
 .game-actions { position: absolute; top: 0; right: 0; z-index: 2; display: flex; gap: 8px; align-items: center; padding: 8px; opacity: 0; transition: opacity .2s; font-size: 13px; }
 .game-actions:hover, .game-actions:focus-within, .game:has(.game-message:not([hidden])) .game-actions { opacity: 1; }
 #game-status { color: #ccc; text-shadow: 0 1px 2px #000; }
