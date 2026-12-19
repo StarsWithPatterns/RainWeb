@@ -12,7 +12,7 @@ The first time, the site also copies the files the game needs (about 3.3 GB, or 
 - **Downpour, Remix and Dev Tools:** open **Remix** in the main menu, tick what you want and apply. The game combines the files of the chosen mods once, which takes about 15 seconds, and remembers the result. Downpour needs to be part of your own copy. With Dev Tools on, press O in a room to turn it on and H to open it.
 - **Keys:** arrows or WASD to move, Z or Space to jump and select, X to throw, Shift or C to pick up and eat, M for the map, Esc to pause. The mouse works in menus. Change keys under **Options**, then **Input Settings**.
 - **Touch screens** get on-screen buttons while slugcat is on screen. Menus are tapped. The page has a setting to turn them on or off.
-- **RainWeb** is an extra entry in the Remix menu. It adds a mini map with shelters, gates and where each gate leads (N or a click changes its size), and a player for the game's songs in the main menu under Options.
+- **RainWeb** is an extra entry in the Remix menu. It adds a mini map with shelters, gates and where each gate leads (N or a click changes its size), and a player for the game's songs and threat music in the main menu under Options.
 - **Ctrl+Q** opens a Google Drive folder with notes on how the site works, in a new tab.
 - **Saves, options and Remix settings** are kept in this browser, separate from your Steam saves. Clearing the site's data deletes them.
 - **Tested with** game version 1.11.8 from Steam, in Edge on Windows. Other versions may not start.
@@ -74,7 +74,7 @@ node --test tests/*.test.mjs
 | `site/game/runtime/` | Built output: the .NET runtime plus the runner. It contains no game code |
 | `runner/Patch` | Prepares the player's DLLs in their browser (see `site/game/prepare.js`): native Unity calls and file access get stand-ins, and worker threads take turns |
 | `runner/Shim` | The stand-ins for Unity, files, sound, fonts, input, saves and Steam |
-| `runner/Runner` | Holds the RainWeb Remix entry (`MiniMap.cs`, `Jukebox.cs`), starts the game at its main menu, advances it, and passes sprite batches and sounds to the page |
+| `runner/Runner` | Holds the RainWeb Remix entry (`MiniMap.cs`, `Jukebox.cs`, `Threat.cs`), starts the game at its main menu, advances it, and passes sprite batches and sounds to the page |
 | `runner/Host` | The program that starts in the browser and loads the rest |
 
 After changing anything in `runner/`, rebuild with the .NET 10 SDK and your own copy of the game, then commit `site/game/runtime`:

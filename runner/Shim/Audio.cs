@@ -14,7 +14,7 @@ public static class Sound
     public sealed class Clip { public string Bundle, Name; public float Length; public int Rate, Channels; }
     public sealed class Source
     {
-        public int Id; public AudioClip Clip; public bool Loop, Playing; public float Volume = 1, Pitch = 1, Pan, Cutoff = 22000; public double At, Since;
+        public int Id; public string Sync = ""; public AudioClip Clip; public bool Loop, Playing; public float Volume = 1, Pitch = 1, Pan, Cutoff = 22000; public double At, Since;
         public float Length => Clip is null ? 0 : Of(Clip).Length;
         public double Position
         {
@@ -54,7 +54,7 @@ public static class Sound
         if (s.Clip is null) return; var c = Of(s.Clip); if (c.Bundle == "") return;
         if (s.Playing && !s.Active) s.At = 0;
         s.Since = Env.Clock; s.Playing = true;
-        Send("play", s.Id.ToString(), c.Bundle, c.Name, s.Loop ? "1" : "0", F(s.Volume), F(s.Pitch), F(s.Pan), F(s.At), F(s.Cutoff));
+        Send("play", s.Id.ToString(), c.Bundle, c.Name, s.Loop ? "1" : "0", F(s.Volume), F(s.Pitch), F(s.Pan), F(s.At), F(s.Cutoff), s.Sync);
     }
     public static void Stop(Source s) { if (!s.Playing) return; s.Playing = false; s.At = 0; Send("stop", s.Id.ToString()); }
     public static void Rebase(Source s) { if (!s.Playing) return; s.At = s.Position; s.Since = Env.Clock; }

@@ -8,7 +8,7 @@ export class Mixer {
     this.out = this.ctx.createGain(); this.level = 1;
     const safety = this.ctx.createDynamicsCompressor(); safety.threshold.value = -6; safety.ratio.value = 12; // tames many sounds at once
     this.out.connect(safety).connect(this.ctx.destination);
-    this.sources = new Map(); this.clips = new Map(); this.held = 0; this.waiting = new Map(); this.next = 1; this.failed = new Set();
+    this.sources = new Map(); this.clips = new Map(); this.held = 0; this.waiting = new Map(); this.next = 1; this.failed = new Set(); this.clocks = new Map();
     this.worker = new Worker(new URL('./audio-worker.js', import.meta.url), { type: 'module' });
     this.worker.onmessage = ({ data: m }) => { const w = this.waiting.get(m.id); this.waiting.delete(m.id); if (m.error) w.no(new Error(m.error)); else w.yes(m); };
     this.worker.postMessage({ type: 'open', ...files });
@@ -43,9 +43,12 @@ export class Mixer {
       else if (op === 'cut') { s.cut = v; if (s.node && !s.filter && v < 20000) this.filter(s); s.filter?.frequency.setTargetAtTime(Math.min(v, 22000), t, 0.02); }
     }
   }
-  async play(id, [bundle, name, loop, vol, pitch, pan, at, cut]) {
+  async play(id, [bundle, name, loop, vol, pitch, pan, at, cut, sync]) {
     const old = this.sources.get(id); if (old) this.end(old);
     const s = { loop: loop === '1', vol: +vol, pitch: +pitch, pan: +pan, cut: +cut, asked: performance.now() }; this.sources.set(id, s);
+    // Sounds with the same sync name run on one clock: where each has to be follows from when the first one was asked for.
+    if (sync && !this.clocks.has(sync)) { if (this.clocks.size > 20) this.clocks.clear(); this.clocks.set(sync, this.ctx.currentTime - +at); }
+    const clock = sync ? this.clocks.get(sync) : null;
     let b; try { b = await this.clip(bundle, name); } catch { return; }
     if (s.ended) return;
     // Music keeps its place in time if it took a while to unpack. Short sounds just start late, or not at all when much too late.
@@ -56,7 +59,7 @@ export class Mixer {
     s.gain = c.createGain(); s.gain.gain.value = s.vol; s.panner = c.createStereoPanner(); s.panner.pan.value = s.pan;
     s.node.connect(s.gain).connect(s.panner).connect(this.out); if (s.cut < 20000) this.filter(s);
     s.node.onended = () => { if (this.sources.get(id) === s && !s.node.loop) this.sources.delete(id); this.drop(s); };
-    s.node.start(0, offset); this.started = (this.started ?? 0) + 1;
+    if (clock !== null) { const when = c.currentTime + 0.03; s.node.start(when, (when - clock) % b.duration); } else s.node.start(0, offset); this.started = (this.started ?? 0) + 1;
   }
   filter(s) { s.filter = this.ctx.createBiquadFilter(); s.filter.type = 'lowpass'; s.filter.frequency.value = s.cut; s.node.disconnect(); s.node.connect(s.filter).connect(s.gain); }
   drop(s) { for (const n of [s.node, s.filter, s.gain, s.panner]) n?.disconnect(); }
