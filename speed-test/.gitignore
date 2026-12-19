@@ -1,0 +1,11 @@
+# Never commit game files, patched game files, or builds that contain them.
+patched*/
+root*/
+packs/
+out/
+save/
+*.dll
+*.wasm
+*.bin
+bin/
+obj/

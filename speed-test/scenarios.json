@@ -1,0 +1,38 @@
+{
+  "quiet": {
+    "room": "SU_A22",
+    "creatures": "",
+    "warmup": 400,
+    "frames": 800
+  },
+  "lizards": {
+    "room": "SU_A22",
+    "creatures": "pink=3,green=1,white=1",
+    "warmup": 400,
+    "frames": 800
+  },
+  "scavengers": {
+    "room": "SU_A22",
+    "creatures": "scavengers=4,vultures=1",
+    "warmup": 400,
+    "frames": 800
+  },
+  "crowd": {
+    "room": "SU_A22",
+    "creatures": "pink=3,green=2,blue=2,yellows=3,white=1,scavengers=4,vultures=1,centipedes=2,bigSpiders=2,snails=2,daddyLongLegs=1,dropbugs=1",
+    "warmup": 100,
+    "frames": 600
+  },
+  "large-water": {
+    "room": "SL_F01",
+    "creatures": "pink=2,white=1,salamanders=2,jetFish=3,leeches=10,snails=2,scavengers=2,vultures=1",
+    "warmup": 400,
+    "frames": 600
+  },
+  "large-dry": {
+    "room": "LF_J01",
+    "creatures": "pink=3,green=2,blue=2,yellows=3,white=1,scavengers=4,vultures=1,centipedes=2,bigSpiders=2,snails=2,daddyLongLegs=1,dropbugs=1",
+    "warmup": 100,
+    "frames": 600
+  }
+}

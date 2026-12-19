@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OverrideHtmlAssetPlaceholders>false</OverrideHtmlAssetPlaceholders>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <CompressionEnabled>false</CompressionEnabled>
+    <WasmEnableSIMD>true</WasmEnableSIMD>
+    <EmccMaximumHeapSize>4294901760</EmccMaximumHeapSize>
+    <!-- Mode: interp (what a loader for player-supplied DLLs gets), aot (everything compiled), mixed (all compiled except the game's own code) -->
+    <WasmNativeDebugSymbols>false</WasmNativeDebugSymbols>
+    <RunAOTCompilation Condition="'$(Mode)'=='aot' or '$(Mode)'=='mixed'">true</RunAOTCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs;../Bench/*.cs" />
+    <Reference Include="../Shim/bin/Release/net10.0/Shim.dll" />
+  </ItemGroup>
+  <Import Project="GameRefs.props" />
+</Project>
