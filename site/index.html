@@ -3,46 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RainWeb</title>
-  <meta name="description" content="Browse the regions and rooms of your own Rain World install, entirely in your browser.">
+  <title>Rain World web loader</title>
+  <meta name="description" content="Play your own copy of Rain World in your browser.">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1>RainWeb <span class="tag">room viewer and early game test</span></h1>
-    <div class="topbar-actions">
-      <span id="status" class="status" role="status" aria-live="polite"></span>
-      <button id="change-folder" class="ghost" hidden>Change folder</button>
-    </div>
-  </header>
+  <div class="credit">Hotfix made by Stars ♡</div>
 
-  <main id="welcome" class="welcome">
+  <main id="loader" class="loader">
+    <h1>Rain World web loader</h1>
+    <p>This page runs the game from <b>your own copy</b>. It doesn't include any game files. Your files stay on your computer and aren't uploaded anywhere.</p>
+    <p class="hint">A fan-made tool, not affiliated with or endorsed by Videocult or Akupara Games. Rain World belongs to its owners.</p>
+
+    <div class="tabs">
+      <button class="tab active" id="tab-play" aria-current="page">Play</button>
+      <button class="tab" id="tab-viewer">Room viewer</button>
+    </div>
+
     <section class="card">
-      <h2>Open your Rain World folder</h2>
-      <p>RainWeb reads the game files from your own copy of Rain World. Nothing is uploaded: the files are read by this page on your computer and never leave it.</p>
-      <p>To play a room, pick the whole Rain World folder, then open a room and click <b>Play here</b>.</p>
-      <div class="pick">
-        <button id="pick-dir" class="primary">Choose game folder</button>
-        <label class="primary-alt">
-          <input id="pick-input" type="file" webkitdirectory directory multiple hidden>
-          <span>Choose folder (upload dialog)</span>
-        </label>
+      <p class="file"><b>Game folder:</b> <span id="folder-name">none chosen</span></p>
+      <p class="hint">In Steam, right-click the game, then pick Manage, then Browse local files. Choose the whole <code>Rain World</code> folder, the one that contains <code>RainWorld_Data</code>.</p>
+      <div class="buttons">
+        <button id="pick-dir">Choose game folder</button>
+        <button id="start" class="primary" disabled>Play</button>
+        <button id="forget" hidden>Remove saved folder</button>
+        <input id="pick-input" type="file" webkitdirectory directory multiple hidden>
       </div>
-      <div id="drop" class="drop">or drop the folder here</div>
-      <details>
-        <summary>Where is my game folder?</summary>
-        <ul>
-          <li><b>Steam on Windows:</b> in Steam, right-click Rain World, then Manage, then Browse local files. Usually <code>C:\Program Files (x86)\Steam\steamapps\common\Rain World</code>.</li>
-          <li><b>Steam on Linux:</b> <code>~/.local/share/Steam/steamapps/common/Rain World</code></li>
-          <li><b>macOS:</b> pick the folder that contains <code>Rain World.app</code>, or the app's <code>Contents</code> folder.</li>
-        </ul>
-        <p>Picking <code>RainWorld_Data/StreamingAssets</code> directly is fastest for browsing, but playing needs the whole game folder. The "upload dialog" button works in every browser but makes the browser list every file in the folder first, which can take a moment. Your browser may say "upload" here, but the files are only read locally.</p>
-      </details>
-      <p class="fineprint">RainWeb is a fan-made tool. It does not include any Rain World files. Rain World is by Videocult.</p>
+      <p id="loader-status" class="hint" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Controls</h2>
+      <p class="warn"><b>This is an early version.</b> Lighting is simplified, and Downpour, The Watcher and mods don't load yet.</p>
+      <p class="hint">The first start takes about 30 seconds. Your progress is saved in this browser, separately from your Steam saves.</p>
+      <ul>
+        <li>Move: arrows or <code>WASD</code></li>
+        <li>Jump and select: <code>Z</code> or <code>Space</code></li>
+        <li>Throw: <code>X</code></li>
+        <li>Pick up and eat: <code>Shift</code> or <code>C</code></li>
+        <li>Map: <code>M</code></li>
+        <li>Pause: <code>Esc</code></li>
+      </ul>
     </section>
   </main>
 
-  <div id="app" class="app" hidden>
+  <div id="viewer" class="viewer-page" hidden>
+  <header class="topbar">
+    <h1>Room viewer</h1>
+    <div class="topbar-actions"><span id="status" class="status" role="status" aria-live="polite"></span><button id="viewer-back">Back</button></div>
+  </header>
+  <div id="app" class="app">
     <aside class="sidebar">
       <label class="search">
         <span class="sr">Filter regions and rooms</span>
@@ -71,7 +81,7 @@
           <label><input id="show-geo" type="checkbox" checked> Geometry</label>
           <label><input id="show-cams" type="checkbox"> Cameras</label>
           <button id="fit" class="ghost">Fit</button>
-          <button id="play" class="primary small">Play here</button>
+          <button id="play" class="primary">Play here</button>
         </div>
         <div id="map-controls" class="controls" hidden>
           <label>Layout
@@ -92,15 +102,12 @@
       <div id="room-info" class="room-info"></div>
     </section>
   </div>
+  </div>
 
-  <section id="game" class="game" aria-label="Game" hidden>
-    <div class="game-bar">
-      <span><b>Early test</b> · move: arrows or WASD · jump: Z or Space · throw: X · pick up and eat: Shift or C · restart: R</span>
-      <span class="game-actions"><span id="game-status" class="sub"></span>
-        <button id="game-restart" class="ghost">Restart</button>
-        <button id="game-close" class="ghost">Close (Esc)</button></span>
-    </div>
-    <div class="game-view"><div id="game-screen"></div><p id="game-message" class="game-message" role="status" aria-live="polite" hidden></p></div>
+  <section id="game" class="game" aria-label="Rain World" hidden>
+    <div class="game-actions"><span id="game-status"></span><button id="game-full">Full screen</button><button id="game-close">Back to loader</button></div>
+    <div id="game-screen"></div>
+    <p id="game-message" class="game-message" role="status" aria-live="polite" hidden></p>
   </section>
 
   <script type="module" src="js/app.js"></script>

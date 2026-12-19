@@ -1,19 +1,19 @@
 import { VFS } from './vfs.js';
-import { Game } from './gamedata.js';
+import { Game, findStreamingAssets } from './gamedata.js';
 import { parseRoom, parseRoomHeader, parseKeyValues, TILE_PX, CAMERA_W, CAMERA_H, FEATURE } from './parsers.js';
 import { Player } from '../game/play.js';
+import { get, put, remove } from './store.js';
 import { drawGeometry, drawCameraFrames, fileToImageData, imageDataToCanvas, decodeLevel } from './render.js';
 
 const $ = id => document.getElementById(id);
 const els = {
-  status: $('status'), welcome: $('welcome'), app: $('app'), regions: $('regions'),
+  status: $('status'), regions: $('regions'),
   filter: $('filter'), title: $('view-title'), sub: $('view-sub'), stage: $('stage'),
   canvas: $('canvas'), hover: $('hover'), info: $('room-info'),
   roomControls: $('room-controls'), mapControls: $('map-controls'),
   artMode: $('art-mode'), paletteNum: $('palette-num'), rain: $('rain'),
   showGeo: $('show-geo'), showCams: $('show-cams'), fit: $('fit'),
   mapMode: $('map-mode'), mapScale: $('map-scale'), mapFit: $('map-fit'),
-  changeFolder: $('change-folder'),
 };
 
 let game = null;
@@ -26,77 +26,72 @@ function setStatus(msg, isError = false) {
   els.status.classList.toggle('error', isError);
 }
 
-// ---- Opening the folder --------------------------------------------------
+// ---- The loader ------------------------------------------------------------------
 
-async function openVfs(vfs) {
-  setStatus('Reading folder…');
-  try {
-    game = await Game.load(vfs, setStatus);
-  } catch (err) {
-    console.error(err);
-    setStatus(err.message, true);
-    return;
+const loader = { root: $('loader'), name: $('folder-name'), start: $('start'), forget: $('forget'), status: $('loader-status'), viewer: $('viewer') };
+let handle = null; // the folder as the browser remembers it, where that is supported
+
+function tell(msg, isError = false) {
+  loader.status.hidden = !msg; loader.status.textContent = msg || ''; loader.status.classList.toggle('error', isError);
+}
+function choose(vfs, name, h = null) {
+  picked = vfs; handle = h; game = null; tell('');
+  loader.name.textContent = name ?? 'none chosen'; loader.start.disabled = !vfs && !h; loader.forget.hidden = !h;
+}
+// Finds StreamingAssets. Asks for permission again when the folder was remembered from an earlier visit.
+async function ready() {
+  if (!picked && handle) {
+    if (await handle.queryPermission({ mode: 'read' }) !== 'granted' && await handle.requestPermission({ mode: 'read' }) !== 'granted') throw new Error('The browser needs your permission to read the game folder.');
+    picked = VFS.fromHandle(handle);
   }
-  picked = vfs;
-  regionCache.clear();
-  els.welcome.hidden = true;
-  els.app.hidden = false;
-  els.changeFolder.hidden = false;
-  const rooms = game.roomIndex.size;
-  setStatus(`${game.regions.size} regions, ${rooms} rooms, ${game.sources.length} source${game.sources.length === 1 ? '' : 's'}`);
-  buildRegionList();
-  resizeCanvas();
-  showEmpty();
+  if (!picked) throw new Error('Choose your game folder first.');
+  let found;
+  try { found = await findStreamingAssets(picked); } catch (e) { if (e.name === 'NotFoundError') throw new Error('The saved folder is gone. Choose it again.'); throw e; }
+  if (!found || found.worldOnly) throw new Error('This does not look like a Rain World folder. Choose the one that contains RainWorld_Data.');
+  return found;
 }
 
 $('pick-dir').addEventListener('click', async () => {
-  if (!window.showDirectoryPicker) {
-    // Fall back to the input picker in browsers without the File System Access API.
-    $('pick-input').click();
-    return;
-  }
+  if (!window.showDirectoryPicker) { $('pick-input').click(); return; } // browsers that cannot remember a folder
   try {
-    const handle = await window.showDirectoryPicker({ id: 'rainworld', mode: 'read' });
-    await openVfs(VFS.fromHandle(handle));
-  } catch (err) {
-    if (err.name !== 'AbortError') setStatus(err.message, true);
-  }
+    const h = await window.showDirectoryPicker({ id: 'rainworld', mode: 'read' });
+    choose(VFS.fromHandle(h), h.name, h); await ready(); await put('folder', h);
+  } catch (err) { if (err.name !== 'AbortError') tell(err.message, true); }
 });
-
-$('pick-input').addEventListener('change', e => {
-  const files = e.target.files;
-  if (files && files.length) openVfs(VFS.fromFileList(files));
+$('pick-input').addEventListener('change', async e => {
+  if (!e.target.files?.length) return;
+  const vfs = VFS.fromFileList(e.target.files); choose(vfs, vfs.label);
+  try { await ready(); } catch (err) { tell(err.message, true); }
 });
-
-els.changeFolder.addEventListener('click', () => {
-  els.app.hidden = true;
-  els.welcome.hidden = false;
-  els.changeFolder.hidden = true;
-  setStatus('');
+loader.start.addEventListener('click', async () => {
+  tell(''); loader.start.blur();
+  try { const found = await ready(); await player.play(picked, found.vfs, found.path); } catch (err) { tell(err.message, true); }
 });
+loader.forget.addEventListener('click', async () => { await remove('folder'); player.stop(); choose(null); });
+get('folder').then(h => { if (h && !picked) choose(null, h.name, h); }).catch(() => {});
 
-// Drag and drop a folder.
-const drop = $('drop');
-document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
-document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+// Dropping the folder on the page works too.
+document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', async e => {
   e.preventDefault();
-  document.body.classList.remove('dragging');
-  const item = [...(e.dataTransfer?.items || [])].find(i => i.kind === 'file');
-  if (!item) return;
+  const item = [...(e.dataTransfer?.items || [])].find(i => i.kind === 'file'); if (!item) return;
   try {
-    if (item.getAsFileSystemHandle) {
-      const h = await item.getAsFileSystemHandle();
-      if (h && h.kind === 'directory') return openVfs(VFS.fromHandle(h));
-    }
-    const entry = item.webkitGetAsEntry && item.webkitGetAsEntry();
-    if (entry && entry.isDirectory) return openVfs(VFS.fromEntry(entry));
-    setStatus('Drop a folder, not a file.', true);
-  } catch (err) {
-    setStatus(err.message, true);
-  }
+    const entry = item.webkitGetAsEntry?.(), h = await item.getAsFileSystemHandle?.();
+    if (h?.kind === 'directory') { choose(VFS.fromHandle(h), h.name, h); await ready(); await put('folder', h); }
+    else if (entry?.isDirectory) { choose(VFS.fromEntry(entry), entry.name); await ready(); }
+    else tell('Drop the game folder, not a file.', true);
+  } catch (err) { tell(err.message, true); }
 });
-void drop;
+
+$('tab-viewer').addEventListener('click', async () => {
+  try {
+    await ready();
+    if (!game) { tell('Reading the rooms…'); game = await Game.load(picked, tell); regionCache.clear(); buildRegionList(); showEmpty(); }
+    tell(''); setStatus(`${game.regions.size} regions, ${game.roomIndex.size} rooms`);
+    loader.root.hidden = true; loader.viewer.hidden = false; document.querySelector('.credit').hidden = true; resizeCanvas();
+  } catch (err) { tell(err.message, true); }
+});
+$('viewer-back').addEventListener('click', () => { loader.viewer.hidden = true; loader.root.hidden = false; document.querySelector('.credit').hidden = false; });
 
 // ---- Sidebar ---------------------------------------------------------------
 
@@ -484,12 +479,12 @@ els.fit.addEventListener('click', () => current?.kind === 'room' && fitTo(...roo
 // ---- Playing -------------------------------------------------------------------
 
 const player = new Player({
-  panel: $('game'), screen: $('game-screen'), message: $('game-message'), status: $('game-status'), close: $('game-close'), restart: $('game-restart'),
+  panel: $('game'), screen: $('game-screen'), message: $('game-message'), status: $('game-status'), close: $('game-close'), full: $('game-full'),
 });
 $('play').addEventListener('click', e => {
   e.currentTarget.blur();
   const c = current;
-  if (c?.kind === 'room' && c.regionAcr) player.play(picked, game.sa, game.info.path, c.regionAcr, c.name.toUpperCase());
+  if (c?.kind === 'room' && c.regionAcr) player.play(picked, game.sa, game.info.path, c.name.toUpperCase());
 });
 
 // ---- Region map ---------------------------------------------------------------

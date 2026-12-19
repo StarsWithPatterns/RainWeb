@@ -1,7 +1,7 @@
 // Prepares the player's own Unity and game DLLs, in memory, so they can run without the Unity engine.
 //  1. Every native (internal call or P/Invoke) method gets a body that returns a default value.
 //  2. Methods that have a stand-in in Shim.dll forward to it.
-//  3. Worker threads are redirected to a cooperative version in Shim.dll.
+//  3. Worker threads and file access are redirected to versions in Shim.dll.
 // Nothing here contains game code, and the result never leaves the player's computer.
 using Mono.Cecil;
 using Mono.Cecil.Cil;
@@ -18,6 +18,8 @@ public static class GamePatcher
         "UnityEngine.UnityWebRequestAudioModule;UnityEngine.UnityWebRequestAssetBundleModule;UnityEngine.UnityWebRequestTextureModule;UnityEngine.ImageConversionModule;" +
         "UnityEngine.GameCenterModule;UnityEngine.ScreenCaptureModule;UnityEngine.AssetBundleModule;UnityEngine.IMGUIModule;UnityEngine.TextRenderingModule").Split(';');
     public static string[] Unused = [];
+    // Types whose private methods the runner calls.
+    static readonly string[] Open = ["Futile", "Options", "PlayerProgression", "ProcessManager", "RainWorld", "InGameTranslator"];
 
     sealed class Resolver(Func<string, byte[]> get) : BaseAssemblyResolver
     {
@@ -38,7 +40,7 @@ public static class GamePatcher
         var shim = ModuleDefinition.ReadModule(new MemoryStream(shimBytes), new ReaderParameters { AssemblyResolver = resolver, InMemory = true });
         var patches = shim.Types.Where(t => t.CustomAttributes.Any(a => a.AttributeType.Name == "PatchAttribute"))
             .ToDictionary(t => (string)t.CustomAttributes.First(a => a.AttributeType.Name == "PatchAttribute").ConstructorArguments[0].Value);
-        var threads = shim.Types.First(t => t.Name == "ThreadShim");
+        var threads = shim.Types.First(t => t.Name == "ThreadShim"); var files = shim.Types.First(t => t.Name == "Files");
         var used = new HashSet<string>();
         var mods = Names.Where(n => get(n) != null).Select(n => (n, resolver.Resolve(new AssemblyNameReference(n, null)).MainModule)).ToList();
         foreach (var (name, m) in mods)
@@ -51,7 +53,7 @@ public static class GamePatcher
                 {   // lets the runner read the sprite batches directly
                     if (t.IsNested) t.IsNestedPublic = true; else t.IsPublic = true;
                     foreach (var f in t.Fields) f.IsPublic = true;
-                    if (t.FullName == "Futile") foreach (var me in t.Methods) me.IsPublic = true;
+                    if (Open.Contains(t.FullName)) foreach (var me in t.Methods) if (!me.IsVirtual) me.IsPublic = true;
                 }
                 foreach (var me in t.Methods.ToList())
                 {
@@ -60,7 +62,8 @@ public static class GamePatcher
                     if (p != null) { Forward(m, me, p); used.Add(p.FullName); continue; }
                     if (me.IsAbstract || me.IsRuntime) continue;
                     if (me.IsInternalCall || me.IsPInvokeImpl || !me.HasBody) { Stub(m, me); continue; }
-                    if (game) Redirect(m, me, threads);
+                    if (game) { Redirect(m, me, threads); RedirectFiles(m, me, files); }
+                    if (ps?.Methods.FirstOrDefault(s => s.Name == "Before_" + me.Name && s.Parameters.Count == me.Parameters.Count + (me.IsStatic ? 0 : 1)) is { } before) { Guard(m, me, before); used.Add(before.FullName); }
                 }
             }
             if (name == "Assembly-CSharp") Cooperative(m, threads);
@@ -123,6 +126,24 @@ public static class GamePatcher
                 i.OpCode = OpCodes.Call; i.Operand = m.ImportReference(s); n++;
             }
         return n;
+    }
+    static void RedirectFiles(ModuleDefinition m, MethodDefinition me, TypeDefinition files)
+    {
+        foreach (var i in me.Body.Instructions)
+            if (i.Operand is MethodReference q && (q.DeclaringType.FullName is "System.IO.File" or "System.IO.Directory"))
+            {
+                var s = files.Methods.FirstOrDefault(x => x.Name == q.DeclaringType.Name + "_" + q.Name && x.Parameters.Count == q.Parameters.Count && x.Parameters.Zip(q.Parameters).All(z => z.First.ParameterType.FullName == z.Second.ParameterType.FullName));
+                if (s != null) i.Operand = m.ImportReference(s);
+            }
+    }
+    // Runs a stand-in first. When it returns false, the game's own method is skipped. Only for methods that return nothing.
+    static void Guard(ModuleDefinition m, MethodDefinition me, MethodDefinition before)
+    {
+        var il = me.Body.GetILProcessor(); var first = me.Body.Instructions[0];
+        foreach (var a in (me.IsStatic ? [] : new[] { me.Body.ThisParameter }).Concat(me.Parameters)) il.InsertBefore(first, il.Create(OpCodes.Ldarg, a));
+        il.InsertBefore(first, il.Create(OpCodes.Call, m.ImportReference(before))); il.InsertBefore(first, il.Create(OpCodes.Brtrue, first)); il.InsertBefore(first, il.Create(OpCodes.Ret));
+        foreach (var i in me.Body.Instructions)
+            if (i.OpCode.OperandType == OperandType.ShortInlineBrTarget) i.OpCode = (OpCode)typeof(OpCodes).GetField(i.OpCode.Code.ToString()[..^2]).GetValue(null);
     }
     // The world and room loaders loop on a worker thread until the main thread answers.
     // Without threads, let each loop return now and then so the main thread can get a turn.

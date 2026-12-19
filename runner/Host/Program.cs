@@ -8,8 +8,8 @@ public static partial class Host
 {
     static readonly Dictionary<string, byte[]> given = new(StringComparer.OrdinalIgnoreCase), ready = new(StringComparer.OrdinalIgnoreCase);
     static readonly Dictionary<string, Assembly> loaded = new(StringComparer.OrdinalIgnoreCase);
-    static Action<string, byte[]> addFile; static Action<string, int, int, byte[]> addTexture; static Action<string, string> addText;
-    static Action<string, string, Action<string>> boot; static Action<string> start; static Func<double, int, int> frame; static Func<string> status;
+    static Action<string, int, int, byte[]> addTexture; static Action<string, string> addText, addSave; static Action<string> setFiles, addClips;
+    static Action<string, string, Action<string>> boot; static Action<string> start; static Func<double, bool> frame; static Func<string> status; static Action<string, double, double, int, double> input;
 
     public static void Main() { }
 
@@ -37,14 +37,17 @@ public static partial class Host
         given.Clear();
         var t = Find("Runner").GetType("RainWeb.Runner");
         T Bind<T>(string n) where T : Delegate => t.GetMethod(n).CreateDelegate<T>();
-        addFile = Bind<Action<string, byte[]>>("AddFile"); addTexture = Bind<Action<string, int, int, byte[]>>("AddTexture"); addText = Bind<Action<string, string>>("AddText");
-        boot = Bind<Action<string, string, Action<string>>>("Boot"); start = Bind<Action<string>>("Start"); frame = Bind<Func<double, int, int>>("Frame"); status = Bind<Func<string>>("Status");
+        setFiles = Bind<Action<string>>("SetFiles"); addClips = Bind<Action<string>>("AddClips"); addSave = Bind<Action<string, string>>("AddSave"); addTexture = Bind<Action<string, int, int, byte[]>>("AddTexture"); addText = Bind<Action<string, string>>("AddText");
+        boot = Bind<Action<string, string, Action<string>>>("Boot"); start = Bind<Action<string>>("Start"); frame = Bind<Func<double, bool>>("Frame"); input = Bind<Action<string, double, double, int, double>>("Input"); status = Bind<Func<string>>("Status");
     }
-    [JSExport] public static void AddFile(string path, byte[] data) => addFile("/root/" + path, data);
+    [JSExport] public static void SetFiles(string list) => setFiles(list);
+    [JSExport] public static void AddClips(string list) => addClips(list);
+    [JSExport] public static void AddSave(string file, string text) => addSave(file, text);
     [JSExport] public static void AddTexture(string path, int w, int h, byte[] rgba) => addTexture(path, w, h, rgba);
     [JSExport] public static void AddText(string path, string text) => addText(path, text);
     [JSExport] public static void Boot() => boot("/root", "/save", s => Console.WriteLine(s));
     [JSExport] public static void Start(string room) => start(room);
-    [JSExport] public static int Frame(double ms, int keys) => frame(ms, keys);
+    [JSExport] public static void Input(string codes, double x, double y, int buttons, double wheel) => input(codes, x, y, buttons, wheel);
+    [JSExport] public static bool Frame(double ms) => frame(ms);
     [JSExport] public static string Status() => status();
 }

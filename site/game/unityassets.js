@@ -1,9 +1,9 @@
 // Reads textures and text out of Unity 2020.3 serialized files (globalgamemanagers, resources.assets).
 // Works on Blobs, reading only the parts it needs, so a 600 MB install costs little memory.
 
-const CLASS = { TEXTURE: 28, TEXT: 49, RESOURCE_MANAGER: 147 };
+export const CLASS = { AUDIO: 83, BUNDLE: 142, SPRITE: 213, TEXTURE: 28, TEXT: 49, RESOURCE_MANAGER: 147 };
 
-class Reader {
+export class Reader {
   constructor(buffer, little = true) { this.v = new DataView(buffer); this.p = 0; this.le = little; }
   u8() { return this.v.getUint8(this.p++); }
   i16() { const x = this.v.getInt16(this.p, this.le); this.p += 2; return x; }
@@ -35,12 +35,13 @@ export class SerializedFile {
     const r = new Reader(await blob.slice(0, 48 + metaSize).arrayBuffer(), little);
     r.p = 48;
     f.unity = r.cstr(); r.i32();
-    if (r.u8()) throw new Error(`${name}: files with type trees are not supported`);
+    const trees = r.u8() !== 0; // descriptions of every type, which bundles carry and this reader skips
     const types = [];
     for (let n = r.i32(); n > 0; n--) {
       const cls = r.i32(); r.u8(); r.i16();
       if (cls === 114) r.skip(16);
       r.skip(16); types.push(cls);
+      if (trees) { const nodes = r.i32(), names = r.i32(); r.skip(nodes * 32 + names); r.skip(r.i32() * 4); }
     }
     for (let n = r.i32(); n > 0; n--) {
       r.align();

@@ -1,31 +1,28 @@
 # RainWeb
 
-A browser-based viewer for the regions and rooms of **your own** Rain World install, with an early way to play them. It runs as a static site on GitHub Pages and reads the game files straight from your computer. Nothing is uploaded, and this repository contains no Rain World files.
+Plays **your own** copy of Rain World in the browser, and includes a viewer for its regions and rooms. It runs as a static site on GitHub Pages and reads the game files straight from your computer. Nothing is uploaded, and this repository contains no Rain World files.
 
-## Using it
+## Playing
 
-1. Open the site.
-2. Click **Choose game folder** and pick your Rain World folder (the one that contains `RainWorld_Data`). Picking `RainWorld_Data/StreamingAssets` directly is enough for browsing, but not for playing.
-3. Pick a region to see its map, then click a room.
+1. Open the site and click **Choose game folder**. Pick the whole Rain World folder, the one that contains `RainWorld_Data`.
+2. Click **Play**. The site prepares the game code in your browser's memory, which takes about 30 seconds, then opens the game's own main menu.
 
-The **Choose game folder** button uses the File System Access API (Chrome, Edge, Opera). In other browsers it falls back to the folder upload dialog, which lists every file first but still never sends anything anywhere. Dropping the folder onto the page also works.
+Edge and Chrome remember the folder for next time and ask for permission to read it again. **Remove saved folder** forgets it. Other browsers use a folder upload dialog, which stays on your computer but cannot be remembered. Dropping the folder on the page also works.
 
-## Playing a room (early test)
-
-Open a base game room and click **Play here**. The site loads the game code from your folder, prepares it in your browser's memory and starts slugcat in that room. The first start takes about 20 to 40 seconds. After that, other rooms open in a few seconds until you reload the page.
-
-- **You need the whole Rain World folder**, not just `StreamingAssets`, because the game code is in `RainWorld_Data/Managed`.
-- **Keys:** arrows or WASD to move, Z or Space to jump, X to throw, Shift or C to pick up and eat, R to restart, Esc to close.
+- **Keys:** arrows or WASD to move, Z or Space to jump and select, X to throw, Shift or C to pick up and eat, M for the map, Esc to pause. The mouse works in menus.
+- **Saves** are kept in this browser, separate from your Steam saves. Clearing the site's data deletes them.
 - **Tested with** game version 1.11.8 from Steam, in Edge on Windows. Other versions may not start.
 
 What is missing so far:
 
-- No sound, menus or saving.
-- No rain timer. Creatures are active.
-- Lighting, shadows, decals, fog and water are simplified or left out. Distant scenery such as clouds is not drawn.
-- You can walk between rooms, but not through gates into another region.
-- Base game only: Downpour, The Watcher and mods are off.
+- Lighting, shadows, decals, fog and water are simplified or left out. Rain and distant scenery such as clouds are not drawn.
+- Downpour, The Watcher and mods are off. The Remix menu does nothing useful.
+- Changes in the options menu last until you reload the page. Controls cannot be changed, and gamepads are not supported.
 - Crowded rooms may run slowly. See the [speed test](docs/speed-test.md).
+
+## Room viewer
+
+Open the **Room viewer** tab, pick a region to see its map, then click a room. **Play here** starts slugcat in a base game room.
 
 ## What it reads
 
@@ -38,9 +35,11 @@ What is missing so far:
 | `world/<xx>-rooms/<room>_<n>.png` | Level art, one image per camera |
 | `world/<xx>-rooms/<room>_settings.txt` | Room palette |
 | `palettes/palette<n>.png` | Colours for the level art |
-| `RainWorld_Data/Managed/*.dll` | Game code, only when you click **Play here** |
+| `RainWorld_Data/Managed/*.dll` | Game code, only when playing |
 | `globalgamemanagers`, `resources.assets` | Sprite sheets and fonts, only when playing |
-| `text`, `soundeffects`, `illustrations`, `decals`, `world/gates` | Game data, only when playing |
+| `AssetBundles/loadedsoundeffects*`, `music_*` | Sounds and music, only when playing |
+| `UnityPlayer.dll` | Decoder tables needed to unpack the music. It is read, never run |
+| Other loose files in `StreamingAssets` | Read when the game asks for them |
 
 It also looks in `StreamingAssets/mods/*/world` (Downpour and other DLC ship there) and supports the pre-1.9 `World/Regions/<XX>/Rooms` layout.
 
@@ -65,11 +64,11 @@ node --test tests/*.test.mjs
 
 | Path | What it is |
 | --- | --- |
-| `site/game/` | The Play panel, the worker that runs the game, the WebGL renderer and the reader for Unity's packed files |
+| `site/game/` | The game screen, the worker that runs the game, the WebGL renderer, the sound mixer and the readers for Unity's packed files |
 | `site/game/runtime/` | Built output: the .NET runtime plus the runner. It contains no game code |
-| `runner/Patch` | Prepares the player's DLLs in memory: native Unity calls get stand-ins and worker threads take turns |
-| `runner/Shim` | The stand-ins for Unity, fonts, input and Steam |
-| `runner/Runner` | Starts a session, steps it 40 times a second and passes sprite batches to the renderer |
+| `runner/Patch` | Prepares the player's DLLs in memory: native Unity calls and file access get stand-ins, and worker threads take turns |
+| `runner/Shim` | The stand-ins for Unity, files, sound, fonts, input, saves and Steam |
+| `runner/Runner` | Starts the game at its main menu, advances it, and passes sprite batches and sounds to the page |
 | `runner/Host` | The program that starts in the browser and loads the rest |
 
 After changing anything in `runner/`, rebuild with the .NET 10 SDK and your own copy of the game, then commit `site/game/runtime`:

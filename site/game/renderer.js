@@ -8,6 +8,8 @@ const KINDS = {
   Background: 'behind',
   FlatLight: 'glow', FlatLightBehindTerrain: 'glow', FlatLightBothSides: 'glow', FlatLightRippleSide: 'glow',
   LightSource: 'light', LightSourceBothSides: 'light', LightSourceRippleSide: 'light',
+  VectorCircle: 'ring', VectorCircleBothSides: 'ring', VectorCircleRippleSide: 'ring', VectorCircleFadable: 'ringFade',
+  ColoredSprite: 'coded', ColoredSprite2: 'coded', ColoredSprite3: 'coded',
   BasicAdditive: 'add', Additive: 'add',
   DeepWater: 'water', WaterSurface: 'water', WaterFall: 'fall',
 };
@@ -30,8 +32,13 @@ const FRAG = {
   sky: 'void main(){ o = vec4(pal(vec2(0, 0)), 1.0); }',
   add: 'void main(){ o = texture(tex, uv) * col; }',
   water: 'void main(){ o = vec4(mix(pal(vec2(4, 0)), vec3(.1, .25, .35), .5), .45); }',
+  // Doors, gates and similar: red, green and blue stand for light, middle and shadow in the room's own colours.
+  coded: 'void main(){ vec4 c = texture(tex, uv); float shade = c.r > max(c.g, c.b) ? 0.0 : c.g > c.b ? 1.0 : 2.0; o = vec4(pal(vec2(4.0, 5.0 + shade)), step(.5, c.a) * step(.01, c.r + c.g + c.b)); }',
   // Waterfalls keep flow data in their vertex colours, so those are not shown.
   fall: 'void main(){ float s = fract(sin(floor(uv.x * 24.0) * 91.7) * 437.5); o = vec4(mix(pal(vec2(4, 0)), vec3(.7, .85, .9), .6), .2 + .25 * s); }',
+  // Circles are drawn from a square: alpha is how thick the line is. The fading kind keeps its strength in blue and a colour number in red.
+  ring: 'void main(){ float d = length(uv - .5) * 2.0, w = fwidth(d); o = vec4(col.rgb, smoothstep(1.0 - col.a - w, 1.0 - col.a, d) * (1.0 - smoothstep(1.0 - w, 1.0, d)) * step(.001, col.a)); }',
+  ringFade: 'void main(){ float d = length(uv - .5) * 2.0, w = fwidth(d); float k = floor(col.r * 255.0 + .5); vec3 c = k == 1.0 ? vec3(1, 0, 0) : k == 2.0 ? vec3(.3, .6, 1) : vec3(1); o = vec4(c, col.b * smoothstep(1.0 - col.a - w, 1.0 - col.a, d) * (1.0 - smoothstep(1.0 - w, 1.0, d)) * step(.001, col.a)); }',
   glow: 'void main(){ float d = length(uv - .5) * 2.0; o = vec4(col.rgb, col.a * pow(clamp(1.0 - d, 0.0, 1.0), 2.0)); }',
   light: 'void main(){ float d = length(uv - .5) * 2.0; o = vec4(col.rgb, col.a * .35 * pow(clamp(1.0 - d, 0.0, 1.0), 2.0)); }',
   // Level images hold data, not colours. Red is light and depth, green and blue mark tinted areas.

@@ -76,6 +76,22 @@ public static class Tex
         }
         return true;
     }
+    // The game keeps its explored-map pictures in the save file as PNG.
+    public static byte[] SavePng(Texture2D t)
+    {
+        var s = Of(t); var raw = new MemoryStream(); var px = s.Pixels;
+        for (int y = s.H - 1; y >= 0; y--) { raw.WriteByte(0); raw.Write(MemoryMarshal.AsBytes(px.AsSpan(y * s.W, s.W))); }
+        var z = new MemoryStream(); using (var zs = new ZLibStream(z, System.IO.Compression.CompressionLevel.Fastest, true)) zs.Write(raw.GetBuffer(), 0, (int)raw.Length);
+        var o = new MemoryStream(); o.Write([0x89, (byte)'P', (byte)'N', (byte)'G', 13, 10, 26, 10]);
+        static byte[] Big(uint v) => [(byte)(v >> 24), (byte)(v >> 16), (byte)(v >> 8), (byte)v];
+        void Chunk(string type, byte[] data)
+        {
+            byte[] body = [.. System.Text.Encoding.ASCII.GetBytes(type), .. data]; uint c = uint.MaxValue;
+            foreach (var b in body) { c ^= b; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? c >> 1 ^ 0xedb88320 : c >> 1; }
+            o.Write(Big((uint)data.Length)); o.Write(body); o.Write(Big(~c));
+        }
+        Chunk("IHDR", [.. Big((uint)s.W), .. Big((uint)s.H), 8, 6, 0, 0, 0]); Chunk("IDAT", z.ToArray()); Chunk("IEND", []); return o.ToArray();
+    }
 }
 
 [Patch("UnityEngine.Texture")]
@@ -149,6 +165,7 @@ public static class RenderTextureP
 [Patch("UnityEngine.ImageConversion")]
 public static class ImageConversionP
 {
+    public static byte[] EncodeToPNG(Texture2D t) => Tex.SavePng(t);
     public static bool LoadImage(Texture2D t, byte[] d) => Tex.LoadPng(t, d);
     public static bool LoadImage(Texture2D t, byte[] d, bool u) => Tex.LoadPng(t, d);
 }

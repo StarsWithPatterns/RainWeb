@@ -1,17 +1,14 @@
-// The "Play" panel: collects the files the game needs from the player's folder, hands them to the worker,
-// and turns key presses into game input.
+// Collects the files the game needs from the player's folder, hands them to the worker that runs the game,
+// and passes keys, mouse and sound between the two.
+import { Mixer } from './mixer.js';
+import { BUNDLES } from './sounds.js';
+import { getAll, put } from '../js/store.js';
 
-export const KEYS = {
-  ArrowLeft: 0, KeyA: 0, ArrowRight: 1, KeyD: 1, ArrowUp: 2, KeyW: 2, ArrowDown: 3, KeyS: 3,
-  KeyZ: 4, Space: 4, KeyX: 5, ShiftLeft: 6, ShiftRight: 6, KeyC: 6,
-};
-
-// Folders under StreamingAssets that every room needs, and which files to take from them.
-const COMMON = [
-  ['text', /\.txt$/i], ['soundeffects', /\.txt$/i], ['palettes', /\.(txt|png)$/i], ['terrainpalettes', /\.(txt|png)$/i],
-  ['illustrations', /\.png$/i], ['decals', /\.(txt|png)$/i], ['world/gates', /\.(txt|png)$/i], ['world/gate shelters', /\.(txt|png)$/i], ['world/indexmaps', /\.txt$/i],
-];
+const WIDTH = 1366, HEIGHT = 768;
 const DATA = ['globalgamemanagers', 'resources.assets', 'resources.assets.resS', 'sharedassets0.assets'];
+// Parts of StreamingAssets that are not read as loose files. Mods and the paid expansions are not supported yet.
+const LEAVE = new Set(['mods', 'mergedmods', 'assetbundles', 'aa', 'eos', 'shaders']);
+const GAME_KEYS = /^(Arrow|Key|Digit|Space|Enter|Escape|Backspace|Tab|Shift)/;
 
 // Splits where StreamingAssets was found into the folder above it, which holds the game code.
 export function dataFolder(path) {
@@ -19,93 +16,95 @@ export function dataFolder(path) {
   return parts.length ? parts.slice(0, -1).join('/') : null;
 }
 
-async function walk(vfs, dir, match, deep, out) {
+async function walk(vfs, dir, out, tick) {
   const jobs = [];
   for (const n of await vfs.list(dir)) {
     const path = dir ? `${dir}/${n.name}` : n.name;
-    if (n.kind === 'directory') { if (deep) jobs.push(walk(vfs, path, match, deep, out)); }
-    else if (match.test(n.name)) jobs.push(n.getFile().then(f => out.push([path.toLowerCase(), f])));
+    if (n.kind === 'directory') { if (dir || !LEAVE.has(n.name.toLowerCase())) jobs.push(walk(vfs, path, out, tick)); }
+    else jobs.push(n.getFile().then(f => { out.push([path.toLowerCase(), f]); if (out.length % 250 === 0) tick(out.length); }));
   }
   await Promise.all(jobs);
 }
 
-// The world files for one region.
-async function regionFiles(sa, region) {
-  const r = region.toLowerCase(), files = [];
-  await Promise.all([`world/${r}`, `world/${r}-rooms`].map(d => walk(sa, d, /\.(txt|png)$/i, true, files)));
-  return files;
-}
-
 // root: the folder the player picked. sa: StreamingAssets inside it. saPath: how to get from one to the other.
-export async function collect(root, sa, saPath, region) {
+export async function collect(root, sa, saPath, tick = () => {}) {
   const base = dataFolder(saPath);
   const at = p => base ? `${base}/${p}` : p;
   const dlls = base === null ? [] : (await root.list(at('Managed'))).filter(n => /\.dll$/i.test(n.name));
-  if (!dlls.length) throw new Error('To play, pick the whole Rain World folder, the one that contains RainWorld_Data. The game code is not inside StreamingAssets.');
+  if (!dlls.length) throw new Error('This folder has no game code in it. Choose the whole Rain World folder, the one that contains RainWorld_Data.');
   if (!dlls.some(n => n.name.toLowerCase() === 'mono.cecil.dll')) throw new Error('Mono.Cecil.dll is missing from RainWorld_Data/Managed. The site needs version 1.9 or later of the game.');
-  const files = await regionFiles(sa, region);
-  await walk(sa, '', /^[^/]+\.(txt|json)$/i, false, files);
-  await walk(sa, 'world', /\.txt$/i, false, files);
-  await Promise.all(COMMON.map(([d, m]) => walk(sa, d, m, true, files)));
-  const data = [];
+  const files = []; await walk(sa, '', files, tick);
+  const data = [], bundles = [];
   for (const n of DATA) { const f = await root.getFile(at(n)); if (f) data.push([n, f]); }
-  return { dlls: await Promise.all(dlls.map(async n => [n.name.replace(/\.dll$/i, ''), await n.getFile()])), files, data };
+  for (const n of BUNDLES) { const f = await sa.getFile(`AssetBundles/${n}`); if (f) bundles.push([n, f]); }
+  const above = base ? dataFolder(base) : null;
+  const player = above === null ? null : await root.getFile(above ? `${above}/UnityPlayer.dll` : 'UnityPlayer.dll');
+  return { dlls: await Promise.all(dlls.map(async n => [n.name.replace(/\.dll$/i, ''), await n.getFile()])), files, data, bundles, player };
 }
 
 export class Player {
   constructor(els) {
-    this.els = els; this.held = new Set(); this.worker = null; this.ready = false; this.root = null; this.regions = new Set();
+    this.els = els; this.worker = null; this.mixer = null; this.ready = false; this.root = null;
     addEventListener('keydown', e => this.key(e, true));
     addEventListener('keyup', e => this.key(e, false));
-    addEventListener('blur', () => { this.held.clear(); this.send(); });
-    document.addEventListener('visibilitychange', () => { if (this.open) this.worker?.postMessage({ type: document.hidden ? 'pause' : 'resume' }); });
+    addEventListener('blur', () => this.post({ type: 'release' }));
+    document.addEventListener('visibilitychange', () => { if (this.open && this.ready) this.sleep(document.hidden); });
     els.close.addEventListener('click', () => this.close());
-    els.restart.addEventListener('click', () => { this.worker?.postMessage({ type: 'restart' }); els.restart.blur(); });
+    els.full.addEventListener('click', () => { els.full.blur(); if (document.fullscreenElement) document.exitFullscreen(); else els.panel.requestFullscreen().then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => {}); });
+    for (const t of ['pointermove', 'pointerdown', 'pointerup']) els.screen.addEventListener(t, e => this.mouse(e));
+    els.screen.addEventListener('wheel', e => { e.preventDefault(); this.mouse(e, -Math.sign(e.deltaY)); }, { passive: false });
+    els.screen.addEventListener('contextmenu', e => e.preventDefault());
   }
   get open() { return !this.els.panel.hidden; }
+  post(m) { this.worker?.postMessage(m); }
   key(e, down) {
-    if (!this.open || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Escape') { if (down) this.close(); return; }
-    if (e.code === 'KeyR' && down && !e.repeat) { this.worker?.postMessage({ type: 'restart' }); return; }
-    if (!(e.code in KEYS)) return;
-    e.preventDefault();
-    if (down) this.held.add(e.code); else this.held.delete(e.code);
-    this.send();
+    if (!this.open || e.ctrlKey || e.metaKey || e.altKey || !GAME_KEYS.test(e.code)) return;
+    e.preventDefault(); if (!e.repeat) this.post({ type: 'key', code: e.code, down });
   }
-  send() { let k = 0; for (const c of this.held) k |= 1 << KEYS[c]; this.worker?.postMessage({ type: 'keys', keys: k }); }
+  mouse(e, wheel = 0) {
+    const r = this.els.screen.getBoundingClientRect(), k = Math.min(r.width / WIDTH, r.height / HEIGHT);
+    const x = (e.clientX - r.left - (r.width - WIDTH * k) / 2) / k, y = HEIGHT - (e.clientY - r.top - (r.height - HEIGHT * k) / 2) / k;
+    this.post({ type: 'mouse', x, y, buttons: (e.buttons & 1) | (e.buttons & 2), wheel });
+  }
   say(text, error = false) { this.els.message.hidden = !text; this.els.message.textContent = text ?? ''; this.els.message.classList.toggle('error', error); }
+  sleep(yes) { this.post({ type: yes ? 'pause' : 'resume' }); if (yes) this.mixer?.pause(); else this.mixer?.resume(); }
 
-  async play(root, sa, saPath, region, room) {
-    this.els.panel.hidden = false; this.els.status.textContent = '';
-    // Getting the game code ready takes a while, so keep it for the next room and only add what is missing.
-    if (this.worker && this.ready && this.root === root) {
-      this.say(`Loading ${room}…`);
-      const files = this.regions.has(region) ? [] : await regionFiles(sa, region);
-      this.regions.add(region); this.worker?.postMessage({ type: 'room', room, files }); return;
-    }
+  // room: where to start, or an empty string for the main menu.
+  async play(root, sa, saPath, room = '') {
+    this.els.panel.hidden = false;
+    // Getting the game code ready takes a while, so a game that is already loaded is kept.
+    if (this.worker && this.ready && this.root === root) { this.mixer.resume(); this.post({ type: 'start', room }); return; }
     this.stop(); this.say('Finding the game files…');
     const run = this.run = {};
+    // Browsers only allow sound that starts from a click, so this comes before anything slow.
+    const sound = new AudioContext(); sound.resume();
     try {
-      const got = await collect(root, sa, saPath, region);
+      const { player, bundles, ...got } = await collect(root, sa, saPath, n => this.say(`Finding the game files… ${n}`));
+      const saves = (await getAll('save:').catch(() => [])).map(([k, v]) => [k.slice(5), v]);
       if (this.run !== run) return;
       const canvas = document.createElement('canvas'); this.els.screen.replaceChildren(canvas);
-      if (!canvas.transferControlToOffscreen) throw new Error('This browser cannot run the game. Try a current version of Chrome, Edge or Firefox.');
+      if (!canvas.transferControlToOffscreen) throw new Error('This browser cannot run the game. Try a current version of Edge, Chrome or Firefox.');
       const off = canvas.transferControlToOffscreen();
-      this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.root = root; this.regions.add(region);
+      this.mixer = new Mixer({ bundles, player }, sound);
+      this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.root = root;
       this.worker.onmessage = ({ data: m }) => this.heard(m);
       this.worker.onerror = e => this.say(`The game could not start: ${e.message ?? 'unknown error'}`, true);
-      this.worker.postMessage({ type: 'load', canvas: off, room, ...got }, [off]);
-    } catch (e) { console.error(e); this.say(e.message, true); }
+      this.worker.postMessage({ type: 'load', canvas: off, room, bundles, saves, ...got }, [off]);
+    } catch (e) { console.error(e); sound.close(); this.say(e.message, true); }
   }
   heard(m) {
     if (m.type === 'progress') this.say(m.text);
-    else if (m.type === 'playing') { this.ready = true; this.say(''); if (this.open) this.send(); else this.worker.postMessage({ type: 'pause' }); }
-    else if (m.type === 'error') { this.say(`The game stopped: ${m.text}`, true); this.worker?.terminate(); this.worker = null; this.ready = false; }
-    else if (m.type === 'status') this.els.status.textContent = `${m.room} · ${m.state === 'dead' ? 'slugcat is dead, press R to restart · ' : ''}${Math.round(m.ticks / 40 * 100)}% speed · ${Math.round(m.fps)} fps`;
+    else if (m.type === 'sound') this.mixer?.run(m.text);
+    else if (m.type === 'save') put(`save:${m.file}`, m.text).catch(e => console.warn('could not keep the save', e));
+    else if (m.type === 'playing') { this.ready = true; this.say(''); if (!this.open || document.hidden) this.sleep(true); }
+    else if (m.type === 'quit') this.close();
+    else if (m.type === 'error') { this.say(`The game stopped: ${m.text}`, true); this.mixer?.close(); this.mixer = null; this.worker?.terminate(); this.worker = null; this.ready = false; }
+    else if (m.type === 'status') this.els.status.textContent = `${m.room ? `${m.room} · ` : ''}${Math.round(m.fps)} fps`;
   }
-  stop() { this.run = null; this.worker?.terminate(); this.worker = null; this.ready = false; this.regions.clear(); this.els.screen.replaceChildren(); }
+  stop() { this.run = null; this.worker?.terminate(); this.worker = null; this.mixer?.close(); this.mixer = null; this.ready = false; this.els.screen.replaceChildren(); this.els.status.textContent = ''; }
   close() {
-    this.held.clear(); this.els.panel.hidden = true;
-    if (this.ready) this.worker.postMessage({ type: 'pause' }); else this.stop();
+    if (document.fullscreenElement) document.exitFullscreen();
+    this.post({ type: 'release' }); this.els.panel.hidden = true;
+    if (this.ready) this.sleep(true); else this.stop();
   }
 }

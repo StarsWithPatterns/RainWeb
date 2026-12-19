@@ -52,20 +52,22 @@ test('decodes a solid DXT1 block', () => {
 
 const f = path => ({ path: `Rain World/${path}`, file: new Blob(['x']) });
 const SA = 'RainWorld_Data/StreamingAssets/';
-const install = ['RainWorld_Data/Managed/Assembly-CSharp.dll', 'RainWorld_Data/Managed/Mono.Cecil.dll', 'RainWorld_Data/resources.assets', SA + 'text/a.txt', SA + 'World/XX/world_XX.txt', SA + 'World/XX-Rooms/XX_A01.txt',
-  SA + 'World/XX-Rooms/XX_A01_1.png', SA + 'World/YY-Rooms/YY_A01.txt', SA + 'music/song.ogg'].map(f);
+const install = ['UnityPlayer.dll', 'RainWorld_Data/Managed/Assembly-CSharp.dll', 'RainWorld_Data/Managed/Mono.Cecil.dll', 'RainWorld_Data/resources.assets', SA + 'text/a.txt', SA + 'World/XX/world_XX.txt',
+  SA + 'World/XX-Rooms/XX_A01_1.png', SA + 'mods/extra/world/a.txt', SA + 'AssetBundles/music_songs', SA + 'mergedmods/b.txt'].map(f);
 
-test('collects only what one region needs, with lower-case paths', async () => {
+test('collects loose files with lower-case paths, and leaves mods and bundles out', async () => {
   const root = VFS.fromFileList(install), sa = await root.sub('RainWorld_Data/StreamingAssets');
-  const got = await collect(root, sa, 'RainWorld_Data/StreamingAssets', 'XX');
-  assert.deepEqual(got.files.map(x => x[0]).sort(), ['text/a.txt', 'world/xx-rooms/xx_a01.txt', 'world/xx-rooms/xx_a01_1.png', 'world/xx/world_xx.txt']);
+  const got = await collect(root, sa, 'RainWorld_Data/StreamingAssets');
+  assert.deepEqual(got.files.map(x => x[0]).sort(), ['text/a.txt', 'world/xx-rooms/xx_a01_1.png', 'world/xx/world_xx.txt']);
   assert.deepEqual(got.dlls.map(x => x[0]).sort(), ['Assembly-CSharp', 'Mono.Cecil']);
   assert.deepEqual(got.data.map(x => x[0]), ['resources.assets']);
+  assert.deepEqual(got.bundles.map(x => x[0]), ['music_songs']);
+  assert.ok(got.player);
 });
 
 test('explains when only StreamingAssets was picked', async () => {
   const sa = await VFS.fromFileList(install).sub('RainWorld_Data/StreamingAssets');
-  await assert.rejects(collect(sa, sa, '.', 'XX'), /whole Rain World folder/);
+  await assert.rejects(collect(sa, sa, '.'), /whole Rain World folder/);
   assert.equal(dataFolder('StreamingAssets'), '');
   assert.equal(dataFolder('RainWorld_Data/StreamingAssets'), 'RainWorld_Data');
 });

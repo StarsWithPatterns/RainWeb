@@ -1,13 +1,14 @@
 [hidden] { display: none !important; }
 :root {
-  --bg: #0e1014;
-  --panel: #161a21;
-  --panel-2: #1d222b;
-  --line: #2a303b;
-  --text: #d8dde6;
-  --muted: #8b94a3;
-  --accent: #e8b04a;
-  --accent-2: #6fc3d8;
+  --bg: #111111;
+  --panel: #1c1c1e;
+  --panel-2: #333335;
+  --line: #333335;
+  --text: #eeeeee;
+  --muted: #8e8e93;
+  --accent: #2c67e0;
+  --accent-2: #7fb0ff;
+  --warn: #ffd166;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -32,24 +33,40 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-si
 .status { color: var(--muted); font-size: 13px; }
 .status.error { color: #ff8a80; }
 
-button, .primary-alt {
+button {
   font: inherit; color: var(--text); background: var(--panel-2);
-  border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer;
 }
-button:hover, .primary-alt:hover { border-color: var(--muted); }
-button.primary { background: var(--accent); color: #1b1407; border-color: var(--accent); font-weight: 600; padding: 9px 18px; }
-.primary-alt { display: inline-block; padding: 9px 18px; }
-button.ghost { background: transparent; }
+button:hover:not(:disabled) { filter: brightness(1.2); }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+button.primary { background: var(--accent); color: #fff; }
+button.ghost { background: transparent; border: 1px solid var(--line); }
 
-.welcome { flex: 1; display: grid; place-items: center; padding: 24px; }
-.card { max-width: 620px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; }
-.card h2 { margin-top: 0; }
-.pick { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 12px; }
-.drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; color: var(--muted); margin-bottom: 14px; }
-.drop.over, body.dragging .drop { border-color: var(--accent); color: var(--accent); }
-details summary { cursor: pointer; color: var(--accent-2); }
-.fineprint { color: var(--muted); font-size: 12px; margin-bottom: 0; }
+.credit {
+  position: fixed; top: 8px; right: 12px; font: bold 19px "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+  background: linear-gradient(90deg, #4a4aff, #a020f0 30%, #ff00c8 55%, #ff2020 80%, #ff8c1a); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.loader { width: min(560px, 100% - 32px); margin: 46px auto 40px; font-size: 16px; line-height: 1.5; }
+.loader h1 { font-size: 22px; margin: 0 0 16px; }
+.loader > p { margin: 0 0 18px; color: #d0d0d0; }
+.loader > p b { color: var(--text); }
+.tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.tab { background: transparent; color: #b0b0b5; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; padding: 6px 18px; margin-bottom: -1px; }
+.tab.active { background: var(--panel); color: var(--text); border-color: var(--line); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+.card h2 { font-size: 16px; margin: 0 0 4px; }
+.card p { margin: 0 0 14px; }
+.card .hint { color: var(--muted); font-size: 13px; line-height: 1.85; }
+.card .warn { color: var(--warn); }
+.card ul { margin: 0; padding-left: 18px; }
+.card li { margin: 2px 0; }
+.card code { font-size: 12px; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+#loader-status { margin: 12px 0 0; }
+#loader-status.error { color: #ff8a80; }
 
+.viewer-page { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .app { flex: 1; display: flex; min-height: 0; }
 .sidebar { width: 290px; border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
 .search { padding: 10px; border-bottom: 1px solid var(--line); }
@@ -68,7 +85,7 @@ details summary { cursor: pointer; color: var(--accent-2); }
   padding: 3px 12px 3px 28px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between;
 }
 .rooms li button:hover { color: var(--text); background: var(--panel-2); }
-.rooms li button.active { color: var(--text); background: #2a2416; }
+.rooms li button.active { color: var(--text); background: #1d2b4a; }
 .rooms .badge { font-size: 11px; padding: 0 5px; border-radius: 4px; background: var(--panel-2); color: var(--accent-2); }
 .rooms .missing { opacity: .5; }
 
@@ -85,13 +102,12 @@ details summary { cursor: pointer; color: var(--accent-2); }
 .room-info { border-top: 1px solid var(--line); padding: 8px 14px; color: var(--muted); font-size: 12.5px; min-height: 34px; }
 .room-info a, .room-info button.link { color: var(--accent-2); background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
 
-button.small { padding: 6px 12px; }
-.game { position: fixed; inset: 0; z-index: 10; background: #050607; display: flex; flex-direction: column; }
-.game-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line); font-size: 13px; }
-.game-actions { display: flex; gap: 10px; align-items: center; }
-.game-view { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; }
+.game { position: fixed; inset: 0; z-index: 10; background: #000; display: grid; place-items: center; }
 #game-screen { position: absolute; inset: 0; }
 #game-screen canvas { width: 100%; height: 100%; object-fit: contain; display: block; }
+.game-actions { position: absolute; top: 0; right: 0; z-index: 2; display: flex; gap: 8px; align-items: center; padding: 8px; opacity: 0; transition: opacity .2s; font-size: 13px; }
+.game-actions:hover, .game-actions:focus-within, .game:has(.game-message:not([hidden])) .game-actions { opacity: 1; }
+#game-status { color: #ccc; text-shadow: 0 1px 2px #000; }
 .game-message { position: relative; max-width: 46em; margin: 20px; padding: 14px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .game-message.error { color: #ff8a80; }
 

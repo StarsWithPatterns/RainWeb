@@ -11,9 +11,9 @@ public static class Env
 {
     public static string StreamingAssets = "/root", Persistent = "/save";
     public static float DeltaTime = 1f / 40f; public static int Frame; public static double Clock;
-    public static bool RestartRequested; public static Action<string> Sink = Console.WriteLine;
+    public static bool QuitRequested; public static Action<string> Sink = Console.WriteLine;
     public static bool Verbose; public static int LogCount; public static int Errors;
-    public static void Tick() { Frame++; Clock += DeltaTime; }
+    public static void Advance(float seconds) { Frame++; DeltaTime = seconds; Clock += seconds; }
     public static void Log(string kind, object o)
     {
         LogCount++; if (kind != "log") Errors++;
@@ -76,6 +76,7 @@ public static class ApplicationP
     public static string get_version() => "1"; public static string get_unityVersion() => "2020.3.45f1";
     public static bool get_isPlaying() => true; public static bool get_isFocused() => true;
     public static RuntimePlatform get_platform() => RuntimePlatform.WindowsPlayer;
+    public static void Quit() => Env.QuitRequested = true; public static void Quit(int code) => Env.QuitRequested = true;
 }
 
 [Patch("UnityEngine.Time")]
@@ -109,7 +110,7 @@ public static class ObjectP
     public static bool IsNativeObjectAlive(Object o) => Alive(o);
     public static void EnsureRunningOnMainThread(Object o) { }
     public static string get_name(Object o) => Of(o).Name; public static void set_name(Object o, string v) => Of(o).Name = v;
-    public static void Destroy(Object o, float t) { if (o is not null) { anyDead = true; Of(o).Dead = true; } }
+    public static void Destroy(Object o, float t) { if (o is not null) { anyDead = true; Of(o).Dead = true; if (o is GameObject g) Sound.Silence(g); else if (o is AudioSource a) Sound.Stop(Sound.Of(a)); } }
     public static void DestroyImmediate(Object o, bool b) => Destroy(o, 0);
     public static string ToString(Object o) => Of(o).Name + " (" + o.GetType().Name + ")";
     public static Object[] FindObjectsOfType(Type t, bool inactive) => (Object[])Array.CreateInstance(t, 0);
@@ -135,15 +136,16 @@ public static class GameObjectP
     public static Component AddComponent(GameObject g, Type t)
     {
         var c = Make(t); Attach(g, c);
-        var aw = t.GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic, Type.EmptyTypes);
-        if (aw != null && c is MonoBehaviour) aw.Invoke(c, null);
+// Unity calls Awake even when it is private to a base class
+        for (var b = t; c is MonoBehaviour && b != null; b = b.BaseType)
+            if (b.GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly, Type.EmptyTypes) is { } awake) { awake.Invoke(c, null); break; }
         return c;
     }
     public static T AddComponent<T>(GameObject g) => (T)(object)AddComponent(g, typeof(T));
     static Component Find(GameObject g, Type t) { if (t == typeof(Transform)) return get_transform(g); foreach (var c in Of(g).Parts) if (t.IsInstanceOfType(c)) return c; return null; }
     public static Component GetComponent(GameObject g, Type t) => Find(g, t);
     public static T GetComponent<T>(GameObject g) => (T)(object)Find(g, typeof(T));
-    public static void SetActive(GameObject g, bool v) => Of(g).Active = v;
+    public static void SetActive(GameObject g, bool v) { if (Of(g).Active == v) return; Of(g).Active = v; if (!v) Sound.Silence(g); }
     public static bool get_activeSelf(GameObject g) => Of(g).Active; public static bool get_activeInHierarchy(GameObject g) => Of(g).Active;
 }
 
