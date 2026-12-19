@@ -106,11 +106,17 @@ const PREC = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<='
 // Functions that work on each component. n: how many arguments share the widest type.
 const EACH = {
   abs: 'abs', sin: 'sin', cos: 'cos', tan: 'tan', asin: 'asin', acos: 'acos', atan: 'atan', sinh: 'sinh', cosh: 'cosh', tanh: 'tanh', exp: 'exp', exp2: 'exp2', log: 'log', log2: 'log2', sqrt: 'sqrt', rsqrt: 'inversesqrt',
-  floor: 'floor', ceil: 'ceil', round: 'round', trunc: 'trunc', frac: 'fract', sign: 'sign', radians: 'radians', degrees: 'degrees', ddx: 'dFdx', ddy: 'dFdy', fwidth: 'fwidth', atan2: 'atan', min: 'min', max: 'max', step: 'step',
+  floor: 'hl_floor', ceil: 'hl_ceil', round: 'round', trunc: 'hl_trunc', frac: 'fract', sign: 'sign', radians: 'radians', degrees: 'degrees', ddx: 'dFdx', ddy: 'dFdy', fwidth: 'fwidth', atan2: 'atan', min: 'min', max: 'max', step: 'step',
 };
 
+// Many phone and Chromebook chips divide a little inexactly: 30.0 / 30.0 can come out as 0.9999999. The game counts on such
+// results being whole, for example to tell how deep a piece of terrain is, so anything that close to a step counts as on it.
+const NEAR = '5e-7';
+const STEPS = ['float', 'vec2', 'vec3', 'vec4'].map(t => `${t} hl_floor(${t} a){ return floor(a + abs(a) * ${NEAR}); } ${t} hl_ceil(${t} a){ return ceil(a - abs(a) * ${NEAR}); } ${t} hl_trunc(${t} a){ return trunc(a + a * ${NEAR}); } ` +
+  `${t} hl_fmod(${t} a, ${t} b){ ${t} r = a - b * hl_trunc(a / b); return r * step(0.0, r * a); }`).join('\n');
+
 export const HELPERS = `
-float hl_fmod(float a, float b){ return a - b * trunc(a / b); } vec2 hl_fmod(vec2 a, vec2 b){ return a - b * trunc(a / b); } vec3 hl_fmod(vec3 a, vec3 b){ return a - b * trunc(a / b); } vec4 hl_fmod(vec4 a, vec4 b){ return a - b * trunc(a / b); }
+${STEPS}
 float hl_ss(float a, float b, float x){ float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); } vec2 hl_ss(vec2 a, vec2 b, vec2 x){ vec2 t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 vec3 hl_ss(vec3 a, vec3 b, vec3 x){ vec3 t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); } vec4 hl_ss(vec4 a, vec4 b, vec4 x){ vec4 t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 `;
@@ -243,7 +249,7 @@ export class Translator {
     if (a.n === 1 && t.n > 1) return `${glsl(t)}(${this.conv(e, T(t.k))})`;
     if (a.n < t.n) return `${glsl(t)}(${this.conv(e, T(t.k, a.n))}${`, ${this.conv({ s: '0', t: I, const: 0 }, T(t.k))}`.repeat(t.n - a.n)})`;
     const s = a.n > t.n ? `${this.wrap(e.s)}.${'xyzw'.slice(0, t.n)}` : e.s;
-    return a.k === t.k ? s : `${glsl(t)}(${s})`;
+    return a.k === t.k ? s : a.k === 'f' && (t.k === 'i' || t.k === 'u') ? `${glsl(t)}(hl_trunc(${s}))` : `${glsl(t)}(${s})`;
   }
   zero(t) { return t.k === 'struct' ? `${t.name}(${this.structs.get(t.of).map(f => this.zero(f.type)).join(', ')})` : t.k === 'array' ? `${glsl(t.of)}[${t.len}](${Array(+t.len).fill(this.zero(t.of)).join(', ')})` : t.k === 'm' ? `${glsl(t)}(0.0)` : this.conv({ s: '0', t: I, const: 0 }, t); }
   wrap(s) { return /^[\w.]+$/.test(s) && !/^\d/.test(s) || /^\w+\([^()]*\)$/.test(s) ? s : `(${s})`; }
@@ -294,6 +300,8 @@ export class Translator {
     if ('&|^<<>>'.includes(op) && t.k === 'f') { const i = T('i', t.n); return { s: `(${this.conv(a, i)} ${op} ${this.conv(b, i)})`, t: i }; }
     // A lone number next to a vector is fine in GLSL, as long as both are float.
     const side = e => e.t.n === 1 && t.n > 1 ? this.conv(e, T(t.k)) : this.conv(e, t);
+    // Dividing by 2, 4, 8 and so on is exact on every chip when it is written as a multiplication. Palettes are read this way.
+    if (op === '/' && t.k === 'f' && b.const > 0 && Number.isInteger(Math.log2(b.const))) return { s: `(${side(a)} * ${real(String(1 / b.const))})`, t };
     return { s: `(${side(a)} ${op} ${side(b)})`, t };
   }
   unary() {

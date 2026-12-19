@@ -47,3 +47,14 @@ test('includes are looked up by name', () => {
   const r = translate('#include "shared.cginc"\n half4 frag(v2f i) : SV_Target { return twice(_Amount); }', [], f => /shared/.test(f) ? 'float twice(float x) { return x * 2; }' : null);
   assert.match(r.fragment, /twice/);
 });
+test('counts a result that is almost a whole step as that step', () => {
+  // Some graphics chips give 0.9999999 for 30.0 / 30.0. Plain trunc and floor would then be a whole step off.
+  const r = translate('half4 frag(v2f i) : SV_Target { int n = _Amount / 30.0; return fmod(_Amount, 30.0) + floor(_Amount / 30.0) + n; }').fragment, main = r.slice(r.indexOf('struct'));
+  assert.match(main, /hl_fmod\(/); assert.match(main, /hl_floor\(/); assert.match(main, /int\(hl_trunc\(/); assert.doesNotMatch(main, /[^_](floor|trunc)\(/);
+  const near = +/abs\(a\) \* ([\d.e-]+)/.exec(r)[1], trunc = a => Math.trunc(a + a * near), fmod = (a, b) => { const x = a - b * trunc(a / b * 0.9999999); return x * a < 0 ? 0 : x; };
+  for (let n = 0; n < 256; n++) assert.ok(Math.abs(fmod(n, 30) - n % 30) < 1e-9, `fmod(${n}, 30)`);
+});
+test('writes divisions by 2, 4, 8 and so on as exact multiplications', () => {
+  const r = translate('half4 frag(v2f i) : SV_Target { return _Amount / 32.0 + _Amount / 8 + _Amount / 30.0; }').fragment;
+  assert.match(r, /\* 0\.03125\)/); assert.match(r, /\* 0\.125\)/); assert.match(r, /\/ 30\.0\)/);
+});
