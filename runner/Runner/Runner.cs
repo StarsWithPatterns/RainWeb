@@ -12,8 +12,11 @@ namespace RainWeb;
 static partial class Page
 {
     [JSImport("upload", "rainweb")] public static partial void Upload(int id, int w, int h, int flags, [JSMarshalAs<JSType.MemoryView>] Span<byte> rgba);
-    [JSImport("layer", "rainweb")] public static partial void Layer(string shader, int texture, [JSMarshalAs<JSType.MemoryView>] Span<byte> xyz, [JSMarshalAs<JSType.MemoryView>] Span<byte> uv, [JSMarshalAs<JSType.MemoryView>] Span<byte> rgba, [JSMarshalAs<JSType.MemoryView>] Span<byte> indices);
-    [JSImport("palette", "rainweb")] public static partial void Palette(int texture);
+    [JSImport("layer", "rainweb")] public static partial void Layer(string shader, string keywords, int texture, [JSMarshalAs<JSType.MemoryView>] Span<byte> xyz, [JSMarshalAs<JSType.MemoryView>] Span<byte> uv, [JSMarshalAs<JSType.MemoryView>] Span<byte> rgba, [JSMarshalAs<JSType.MemoryView>] Span<byte> indices);
+    [JSImport("global", "rainweb")] public static partial void Global(string name, double x, double y, double z, double w);
+    [JSImport("globalArray", "rainweb")] public static partial void GlobalArray(string name, [JSMarshalAs<JSType.MemoryView>] Span<byte> values);
+    [JSImport("globalTexture", "rainweb")] public static partial void GlobalTexture(string name, int texture);
+    [JSImport("keyword", "rainweb")] public static partial void Keyword(string name, bool on);
     [JSImport("sound", "rainweb")] public static partial void Sound(string commands);
     [JSImport("save", "rainweb")] public static partial void Save(string file, string text);
     [JSImport("open", "rainweb")] public static partial int Open(int file);
@@ -22,7 +25,7 @@ static partial class Page
 
 public static class Runner
 {
-    static RainWorld rw; static int errors; static bool alive, theme;
+    static RainWorld rw; static int errors; static int rainIn = -1; static bool alive, theme;
     static readonly bool browser = OperatingSystem.IsBrowser();
 
     public static void AddTexture(string path, int w, int h, byte[] rgba) { var t = new Texture2D(w, h); Tex.LoadRaw(t, w, h, rgba); ResourcesP.Textures[path] = t; }
@@ -44,7 +47,7 @@ public static class Runner
         rw = new RainWorld(); Custom.rainWorld = rw;
         try { rw.Awake(); } catch (NullReferenceException) { } // its last step sets up controllers, which do not exist here
         RainWorld.MainThread = Thread.CurrentThread; Custom.InitializeRootFolderDirectory();
-        rw.assetBundlesInitialized = true; rw.flatIllustrations = true; // flat menu pictures, because the layered ones need the game's own shaders
+        rw.assetBundlesInitialized = true;
         var f = new Futile(); Futile.instance = f;
         f._cameraImage = (UnityEngine.UI.RawImage)RuntimeHelpers.GetUninitializedObject(typeof(UnityEngine.UI.RawImage));
         var fp = new FutileParams(true, true, true, true); fp.AddResolutionLevel(1366f, 1f, 1f, ""); fp.origin = new Vector2(0, 0); f.Init(fp);
@@ -67,10 +70,11 @@ public static class Runner
         p.saveFileDataInMemory = file; p.requestLoad = false; p.LoadProgression();
     }
 
-    // An empty name opens the main menu. Otherwise slugcat starts in that room.
+    // An empty name opens the main menu. Otherwise slugcat starts in that room. For testing, "SU_A22@30" makes the rain come in 30 seconds.
     public static void Start(string room)
     {
         var pm = rw.processManager; rw.setup = RainWorld.LoadSetupValues(true); errors = 0; alive = true; Env.QuitRequested = false;
+        rainIn = room.Split('@') is [_, var wait] && int.TryParse(wait, out var n) ? n : -1; room = room.Split('@')[0];
         var target = room == "" ? ProcessManager.ProcessID.MainMenu : ProcessManager.ProcessID.Game;
         if (room != "") { pm.menuSetup.startGameCondition = ProcessManager.MenuSetup.StoryGameInitCondition.RegionSelect; pm.menuSetup.regionSelectRoom = room; }
         else theme = pm.musicPlayer?.song == null; // the title music belongs to the opening credits, which are skipped
@@ -90,6 +94,7 @@ public static class Runner
     {
         if (!alive) return true;
         Env.Advance((float)Math.Clamp(ms / 1000, 0.001, 0.075));
+        if (rainIn >= 0 && rw.processManager.currentMainLoop is RainWorldGame { world.rainCycle: { } cycle }) { cycle.timer = Math.Max(0, cycle.cycleLength - rainIn * 40); rainIn = -1; }
         // Unity logs an error inside an update and carries on with the next one. Do the same.
         try { ThreadShim.Pump(); KeepSave(); rw.processManager.Update(Env.DeltaTime); if (theme && rw.processManager.musicPlayer is { } music) { theme = false; music.RequestIntroRollMusic(); } } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
         try { Futile.instance.Update(); Futile.instance.LateUpdate(); Submit(); } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
@@ -109,16 +114,27 @@ public static class Runner
         return s.Id;
     }
 
-    public static Action<string, int, int> Trace;
+    static readonly Dictionary<int, int> sent = new();
     static void Submit()
     {
-        if (ShaderP.Textures.TryGetValue(ShaderP.PropertyToID("_PalTex"), out var pal)) { int p = Ready(pal); if (browser) Page.Palette(p); }
+        if (browser)
+        {
+            foreach (var id in ShaderP.Changed) { var v = ShaderP.Values[id]; Page.Global(ShaderP.Name(id), v.x, v.y, v.z, v.w); }
+            foreach (var id in ShaderP.ChangedArrays) Page.GlobalArray(ShaderP.Name(id), MemoryMarshal.AsBytes(ShaderP.Arrays[id].AsSpan()));
+            foreach (var (k, on) in ShaderP.Switched) Page.Keyword(k, on);
+        }
+        ShaderP.Changed.Clear(); ShaderP.ChangedArrays.Clear(); ShaderP.Switched.Clear();
+        foreach (var (id, texture) in ShaderP.Textures)
+        {
+            int t = Ready(texture); if (sent.TryGetValue(id, out var was) && was == t) continue;
+            sent[id] = t; if (browser) Page.GlobalTexture(ShaderP.Name(id), t);
+        }
         for (int i = 0; i < Futile.GetStageCount(); i++)
             foreach (var r in Futile.GetStageAt(i)._renderer._allRenderables)
                 if (r is FFacetRenderLayer l && l._vertices.Length > 0)
                 {
-                    int t = Ready(l._atlas._texture); Trace?.Invoke(l._shader.name, t, l._vertices.Length);
-                    if (browser) Page.Layer(l._shader.name, t, MemoryMarshal.AsBytes(l._vertices.AsSpan()), MemoryMarshal.AsBytes(l._uvs.AsSpan()), MemoryMarshal.AsBytes(l._colors.AsSpan()), MemoryMarshal.AsBytes(l._triangles.AsSpan()));
+                    int t = Ready(l._atlas._texture); if (!browser) continue;
+                    Page.Layer(ShaderP.NameOf(l._shader.shader), l._shader.keywords is { Length: > 0 } k ? string.Join(' ', k) : "", t, MemoryMarshal.AsBytes(l._vertices.AsSpan()), MemoryMarshal.AsBytes(l._uvs.AsSpan()), MemoryMarshal.AsBytes(l._colors.AsSpan()), MemoryMarshal.AsBytes(l._triangles.AsSpan()));
                 }
     }
 

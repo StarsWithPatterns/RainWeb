@@ -16,11 +16,13 @@ const bytes = async f => new Uint8Array(await f.arrayBuffer());
 const breathe = () => new Promise(r => setTimeout(r, 30));
 
 async function load({ canvas, room, dlls, data, files, bundles, saves }) {
-  renderer = new Renderer(canvas);
+  blobs = files.map(f => f[1]);
+  const sync = new FileReaderSync(), shaders = files.filter(([p]) => p.startsWith('shaders/')).map(([p, f]) => { let t; return [p, () => t ??= sync.readAsText(f)]; });
+  renderer = new Renderer(canvas, shaders);
   say('Starting .NET…');
   const rt = await dotnet.create();
   rt.setModuleImports('rainweb', {
-    upload: (...a) => renderer.upload(...a), layer: (...a) => renderer.layer(...a), palette: id => renderer.palette(id),
+    upload: (...a) => renderer.upload(...a), layer: (...a) => renderer.layer(...a), global: (...a) => renderer.global(...a), globalArray: (...a) => renderer.globalArray(...a), globalTexture: (...a) => renderer.globalTexture(...a), keyword: (...a) => renderer.keyword(...a),
     sound: text => postMessage({ type: 'sound', text }), save: (file, text) => postMessage({ type: 'save', file, text }),
     // The game expects files at once. Workers can do that.
     open: id => { opened = new Uint8Array(new FileReaderSync().readAsArrayBuffer(blobs[id])); return opened.length; },
@@ -35,7 +37,7 @@ async function load({ canvas, room, dlls, data, files, bundles, saves }) {
   await breathe();
   let t = performance.now(); host.Prepare(); console.log(`prepared in ${Math.round(performance.now() - t)} ms`);
 
-  blobs = files.map(f => f[1]); host.SetFiles(files.map(f => f[0]).join('\n'));
+  host.SetFiles(files.map(f => f[0]).join('\n'));
   for (const [file, text] of saves) host.AddSave(file, text);
   say('Unpacking sprites…');
   const byName = new Map(data.map(([n, f]) => [n.toLowerCase(), f]));
@@ -65,7 +67,7 @@ function step(now) {
     // A quick tap between two frames still counts as a press.
     host.Input([...new Set([...input.codes, ...input.tapped])].join(' '), input.x, input.y, input.buttons | input.clicked, input.wheel);
     input.tapped.clear(); input.clicked = 0; input.wheel = 0;
-    renderer.begin(); on = host.Frame(Math.max(0, now - last)); renderer.end();
+    renderer.begin(now / 1000); on = host.Frame(Math.max(0, now - last)); renderer.end();
   } catch (e) { return fail(e); }
   last = now; frames++;
   if (!on) { running = false; postMessage({ type: 'quit' }); return; }

@@ -1,8 +1,8 @@
 import { VFS } from './vfs.js';
 import { Game, findStreamingAssets } from './gamedata.js';
 import { parseRoom, parseRoomHeader, parseKeyValues, TILE_PX, CAMERA_W, CAMERA_H, FEATURE } from './parsers.js';
-import { Player } from '../game/play.js';
-import { get, put, remove } from './store.js';
+import * as pack from './pack.js';
+import { Player, collect, toStore } from '../game/play.js';
 import { drawGeometry, drawCameraFrames, fileToImageData, imageDataToCanvas, decodeLevel } from './render.js';
 
 const $ = id => document.getElementById(id);
@@ -29,46 +29,51 @@ function setStatus(msg, isError = false) {
 // ---- The loader ------------------------------------------------------------------
 
 const loader = { root: $('loader'), name: $('folder-name'), start: $('start'), forget: $('forget'), status: $('loader-status'), viewer: $('viewer') };
-let handle = null; // the folder as the browser remembers it, where that is supported
+let copying = null; // the copy into the browser's storage, while it runs
 
 function tell(msg, isError = false) {
   loader.status.hidden = !msg; loader.status.textContent = msg || ''; loader.status.classList.toggle('error', isError);
 }
-function choose(vfs, name, h = null) {
-  picked = vfs; handle = h; game = null; tell('');
-  loader.name.textContent = name ?? 'none chosen'; loader.start.disabled = !vfs && !h; loader.forget.hidden = !h;
+function show(name, size) {
+  loader.name.textContent = name ? `${name}${size ? ` (${pack.readable(size)})` : ''}` : 'none chosen'; loader.start.disabled = !name; loader.forget.hidden = !name;
 }
-// Finds StreamingAssets. Asks for permission again when the folder was remembered from an earlier visit.
+// Finds StreamingAssets inside the chosen folder.
 async function ready() {
-  if (!picked && handle) {
-    if (await handle.queryPermission({ mode: 'read' }) !== 'granted' && await handle.requestPermission({ mode: 'read' }) !== 'granted') throw new Error('The browser needs your permission to read the game folder.');
-    picked = VFS.fromHandle(handle);
-  }
   if (!picked) throw new Error('Choose your game folder first.');
-  let found;
-  try { found = await findStreamingAssets(picked); } catch (e) { if (e.name === 'NotFoundError') throw new Error('The saved folder is gone. Choose it again.'); throw e; }
+  const found = await findStreamingAssets(picked);
   if (!found || found.worldOnly) throw new Error('This does not look like a Rain World folder. Choose the one that contains RainWorld_Data.');
   return found;
 }
+// Uses a newly chosen folder right away, and copies what the game needs into the browser in the meantime.
+async function choose(vfs, name) {
+  copying?.cancel(); copying = null; picked = null; game = null; player.stop(); show(null); tell('Looking through the folder…');
+  try {
+    picked = vfs; const found = await ready(), got = await collect(vfs, found.vfs, found.path, n => tell(`Looking through the folder… ${n} files`));
+    show(name); if (!pack.supported()) { tell('This browser cannot save the files, so you will need to choose the folder each time.'); return; }
+    const files = toStore(got), size = files.reduce((n, f) => n + f[1].size, 0); show(name, size);
+    navigator.storage.persist?.().catch(() => {}); // asks the browser not to clear them when space runs low
+    const job = copying = pack.save(name, files, p => { if (copying === job) tell(`Saving the game files in this browser… ${Math.round(p * 100)}%. You can play while this runs.`); });
+    tell('Saving the game files in this browser…'); await job.done;
+    if (copying !== job) return; copying = null; tell('Saved. Next time you can press Play straight away.');
+  } catch (err) {
+    if (err.name === 'AbortError') return; console.error(err);
+    if (copying) { copying = null; tell(`Could not save the game files: ${err.message}. You can still play now, but you will need to choose the folder again next time.`, true); }
+    else { picked = null; show(null); tell(err.message, true); }
+  }
+}
+addEventListener('beforeunload', e => { if (copying) e.preventDefault(); }); // closing now would lose the copy
 
 $('pick-dir').addEventListener('click', async () => {
-  if (!window.showDirectoryPicker) { $('pick-input').click(); return; } // browsers that cannot remember a folder
-  try {
-    const h = await window.showDirectoryPicker({ id: 'rainworld', mode: 'read' });
-    choose(VFS.fromHandle(h), h.name, h); await ready(); await put('folder', h);
-  } catch (err) { if (err.name !== 'AbortError') tell(err.message, true); }
+  if (!window.showDirectoryPicker) { $('pick-input').click(); return; }
+  try { const h = await window.showDirectoryPicker({ id: 'rainworld', mode: 'read' }); await choose(VFS.fromHandle(h), h.name); } catch (err) { if (err.name !== 'AbortError') tell(err.message, true); }
 });
-$('pick-input').addEventListener('change', async e => {
-  if (!e.target.files?.length) return;
-  const vfs = VFS.fromFileList(e.target.files); choose(vfs, vfs.label);
-  try { await ready(); } catch (err) { tell(err.message, true); }
-});
+$('pick-input').addEventListener('change', e => { if (e.target.files?.length) { const vfs = VFS.fromFileList(e.target.files); choose(vfs, vfs.label); e.target.value = ''; } });
 loader.start.addEventListener('click', async () => {
-  tell(''); loader.start.blur();
-  try { const found = await ready(); await player.play(picked, found.vfs, found.path); } catch (err) { tell(err.message, true); }
+  if (!copying) tell(''); loader.start.blur();
+  try { const found = await ready(); await player.play(picked, found.vfs, found.path, /[#&]room=([\w@]+)/.exec(location.hash)?.[1] ?? ''); } catch (err) { tell(err.message, true); }
 });
-loader.forget.addEventListener('click', async () => { await remove('folder'); player.stop(); choose(null); });
-get('folder').then(h => { if (h && !picked) choose(null, h.name, h); }).catch(() => {});
+loader.forget.addEventListener('click', async () => { copying?.cancel(); copying = null; player.stop(); picked = null; game = null; await pack.remove(); show(null); tell(''); });
+pack.load().then(p => { if (p && !picked && !copying) { picked = VFS.fromFileList(p.files); show(p.name, p.size); } });
 
 // Dropping the folder on the page works too.
 document.addEventListener('dragover', e => e.preventDefault());
@@ -77,8 +82,8 @@ document.addEventListener('drop', async e => {
   const item = [...(e.dataTransfer?.items || [])].find(i => i.kind === 'file'); if (!item) return;
   try {
     const entry = item.webkitGetAsEntry?.(), h = await item.getAsFileSystemHandle?.();
-    if (h?.kind === 'directory') { choose(VFS.fromHandle(h), h.name, h); await ready(); await put('folder', h); }
-    else if (entry?.isDirectory) { choose(VFS.fromEntry(entry), entry.name); await ready(); }
+    if (h?.kind === 'directory') await choose(VFS.fromHandle(h), h.name);
+    else if (entry?.isDirectory) await choose(VFS.fromEntry(entry), entry.name);
     else tell('Drop the game folder, not a file.', true);
   } catch (err) { tell(err.message, true); }
 });

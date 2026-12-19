@@ -51,7 +51,7 @@ public static class Sound
     public static string Flush() { if (queue.Length == 0) return null; var s = queue.ToString(); queue.Clear(); return s; }
     public static void Play(Source s)
     {
-        if (s.Clip is null) return; var c = Of(s.Clip);
+        if (s.Clip is null) return; var c = Of(s.Clip); if (c.Bundle == "") return;
         if (s.Playing && !s.Active) s.At = 0;
         s.Since = Env.Clock; s.Playing = true;
         Send("play", s.Id.ToString(), c.Bundle, c.Name, s.Loop ? "1" : "0", F(s.Volume), F(s.Pitch), F(s.Pan), F(s.At), F(s.Cutoff));
@@ -131,7 +131,13 @@ public static class AssetBundleP
     internal static readonly ConditionalWeakTable<AssetBundle, string> Names = new();
     static Dictionary<string, AudioClip> B(AssetBundle b) => Sound.Bundle(Names.TryGetValue(b, out var n) ? n : "");
     public static bool Contains(AssetBundle b, string name) => name != null && B(b).ContainsKey(name);
-    public static Object LoadAsset(AssetBundle b, string name) => B(b).GetValueOrDefault(name);
+    // The game remembers what it gets here and trips over a missing sound later, so hand it a silent one instead.
+    public static Object LoadAsset(AssetBundle b, string name)
+    {
+        var all = B(b); if (all.TryGetValue(name, out var c)) return c;
+        Env.Log("log", "sound not found: " + name); c = (AudioClip)RuntimeHelpers.GetUninitializedObject(typeof(AudioClip));
+        ObjectP.Of(c).Name = name; Sound.Of(c).Length = 1; return all[name] = c;
+    }
     public static void Unload(AssetBundle b, bool all) { }
 }
 

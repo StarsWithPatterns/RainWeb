@@ -1,144 +1,159 @@
-// Draws the game's sprite batches with WebGL2. The game's own shaders are not used: each batch names the
-// shader it wants, and KINDS maps that name to one of a few simple stand-ins. Unlisted names draw as plain sprites.
+// Draws the game's sprite batches with WebGL2, using the game's own shaders. Those are read from the player's
+// files and translated by shaderlab.js and hlsl.js. Each batch names the shader it wants.
+import { parseShader, translatePass } from './shaderlab.js';
 
 export const WIDTH = 1366, HEIGHT = 768;
-
-const KINDS = {
-  LevelColor: 'level',
-  Background: 'behind',
-  FlatLight: 'glow', FlatLightBehindTerrain: 'glow', FlatLightBothSides: 'glow', FlatLightRippleSide: 'glow',
-  LightSource: 'light', LightSourceBothSides: 'light', LightSourceRippleSide: 'light',
-  VectorCircle: 'ring', VectorCircleBothSides: 'ring', VectorCircleRippleSide: 'ring', VectorCircleFadable: 'ringFade',
-  ColoredSprite: 'coded', ColoredSprite2: 'coded', ColoredSprite3: 'coded',
-  BasicAdditive: 'add', Additive: 'add',
-  DeepWater: 'water', WaterSurface: 'water', WaterFall: 'fall',
-};
-// Screen effects that need a copy of the finished picture, or lighting this renderer does not have.
-const SKIP = new Set(['EdgeFade', 'Decal', 'Fog', 'LightBloom', 'SkyBloom', 'LightAndSkyBloom', 'WaterLight', 'UnderWaterLight', 'DeathRain', 'BulletRain', 'HeatDistortion',
-  'LevelHeat', 'LevelMelt', 'LevelMelt2', 'ShockWave', 'Adrenaline', 'AdrenalineBothSides', 'DustWave', 'SpecificDepth', 'LocalBlur', 'Dust', 'GravityDisruptor', 'Rainbow', 'CustomDepth', 'CustomDepthBothSides']);
-
-// Distant scenery keeps data in its images instead of colours, so it would show up as bright red and green.
-const SKIP_GROUPS = /^(Cloud|DistantBkg|Background[A-Z]|AncientUrban|SkyWhale|Lightning|DeathFall|LightBeam)/;
-const skipped = name => SKIP.has(name) || SKIP_GROUPS.test(name);
-
-const VERT = `#version 300 es
-layout(location=0) in vec3 p; layout(location=1) in vec2 t; layout(location=2) in vec4 c;
-uniform vec2 size; out vec2 uv; out vec4 col;
-void main(){ uv = t; col = c; gl_Position = vec4(p.xy / size * 2.0 - 1.0, 0.0, 1.0); }`;
-
-const FRAG = {
-  plain: 'void main(){ o = texture(tex, uv) * col; }',
-  behind: 'void main(){ vec4 c = texture(tex, uv) * col; o = vec4(c.rgb * c.a, c.a); }',
-  sky: 'void main(){ o = vec4(pal(vec2(0, 0)), 1.0); }',
-  add: 'void main(){ o = texture(tex, uv) * col; }',
-  water: 'void main(){ o = vec4(mix(pal(vec2(4, 0)), vec3(.1, .25, .35), .5), .45); }',
-  // Doors, gates and similar: red, green and blue stand for light, middle and shadow in the room's own colours.
-  coded: 'void main(){ vec4 c = texture(tex, uv); float shade = c.r > max(c.g, c.b) ? 0.0 : c.g > c.b ? 1.0 : 2.0; o = vec4(pal(vec2(4.0, 5.0 + shade)), step(.5, c.a) * step(.01, c.r + c.g + c.b)); }',
-  // Waterfalls keep flow data in their vertex colours, so those are not shown.
-  fall: 'void main(){ float s = fract(sin(floor(uv.x * 24.0) * 91.7) * 437.5); o = vec4(mix(pal(vec2(4, 0)), vec3(.7, .85, .9), .6), .2 + .25 * s); }',
-  // Circles are drawn from a square: alpha is how thick the line is. The fading kind keeps its strength in blue and a colour number in red.
-  ring: 'void main(){ float d = length(uv - .5) * 2.0, w = fwidth(d); o = vec4(col.rgb, smoothstep(1.0 - col.a - w, 1.0 - col.a, d) * (1.0 - smoothstep(1.0 - w, 1.0, d)) * step(.001, col.a)); }',
-  ringFade: 'void main(){ float d = length(uv - .5) * 2.0, w = fwidth(d); float k = floor(col.r * 255.0 + .5); vec3 c = k == 1.0 ? vec3(1, 0, 0) : k == 2.0 ? vec3(.3, .6, 1) : vec3(1); o = vec4(c, col.b * smoothstep(1.0 - col.a - w, 1.0 - col.a, d) * (1.0 - smoothstep(1.0 - w, 1.0, d)) * step(.001, col.a)); }',
-  glow: 'void main(){ float d = length(uv - .5) * 2.0; o = vec4(col.rgb, col.a * pow(clamp(1.0 - d, 0.0, 1.0), 2.0)); }',
-  light: 'void main(){ float d = length(uv - .5) * 2.0; o = vec4(col.rgb, col.a * .35 * pow(clamp(1.0 - d, 0.0, 1.0), 2.0)); }',
-  // Level images hold data, not colours. Red is light and depth, green and blue mark tinted areas.
-  // "front" picks the layers in front of creatures (depth 0 to 5) or the ones behind them.
-  level: `uniform bool front;
-    void main(){
-      ivec2 sz = textureSize(tex, 0); vec4 s = floor(texelFetch(tex, clamp(ivec2(uv * vec2(sz)), ivec2(0), sz - 1), 0) * 255.0 + .5);
-      bool sky = (s.r == 255.0 && s.g == 255.0 && s.b == 255.0) || s.r == 0.0;
-      float red = s.r; bool sun = red > 90.0; if (sun) red -= 90.0;
-      float depth = mod(red - 1.0, 30.0), shade = clamp(floor((red - 1.0) / 30.0), 0.0, 2.0);
-      if (sky || front != (depth < 6.0)) discard; // sky is filled in last, behind everything
-      vec3 c = pal(vec2(depth, (sun ? 2.0 : 5.0) + shade));
-      float g = mod(s.g, 16.0);
-      if (g >= 1.0 && g <= 2.0 && s.b > 0.0) c = mix(c, pal(vec2(29.0 + g, sun ? 2.0 : 5.0)), s.b / 255.0);
-      o = vec4(mix(c, pal(vec2(1, 0)), depth / 30.0 * fog), 1.0);
-    }`,
-};
-const HEAD = `#version 300 es
-precision highp float; precision highp int;
-in vec2 uv; in vec4 col; out vec4 o; uniform sampler2D tex, palette; uniform float fog;
-// Palette rows are counted from the top of the image, as in the game's palette files.
-vec3 pal(vec2 at){ ivec2 sz = textureSize(palette, 0); return texelFetch(palette, ivec2(clamp(int(at.x), 0, sz.x - 1), clamp(sz.y - 1 - int(at.y), 0, sz.y - 1)), 0).rgb; }
-`;
+// Worth having ready before the first picture. Everything else is built when it is first needed.
+const FIRST = ['Futile/Basic', 'Futile/LevelColor', 'Futile/EdgeFade', 'Futile/MenuText', 'Futile/RippleMaskedBasic', 'Futile/SceneBlur', 'Futile/SceneLighten', 'Futile/SceneMultiply', 'Futile/SceneOverlay', 'Futile/SceneSoftLight',
+  'Futile/SceneBlurLightEdges', 'Futile/FlatLight', 'Futile/HoldButtonCircle', 'Futile/VectorCircle', 'Futile/VectorCircleFadable', 'Futile/LightSource', 'Futile/Fog', 'Futile/DeepWater', 'Futile/WaterSurface', 'Futile/LightBloom', 'Futile/SkyBloom'];
+// The picture makes no sense without these, so drawing waits for them.
+const VITAL = new Set(['Futile/Basic', 'Futile/LevelColor', 'Futile/EdgeFade', 'Futile/RippleMaskedBasic']);
 
 export class Renderer {
-  constructor(canvas) {
+  // sources: [path, () => text] for every shader file the player has
+  constructor(canvas, sources) {
     canvas.width = WIDTH; canvas.height = HEIGHT;
     const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false });
     if (!gl) throw new Error('This browser does not support WebGL2.');
-    this.textures = new Map(); this.programs = {}; this.paletteId = 0; this.seen = new Set();
-    for (const k of Object.keys(FRAG)) this.programs[k] = this.link(VERT, HEAD + FRAG[k]);
+    this.parallel = gl.getExtension('KHR_parallel_shader_compile');
+    this.textures = new Map(); this.globals = new Map(); this.globalTextures = new Map(); this.keywords = new Set(); this.version = 1; this.grabs = new Map(); this.time = 0;
+    this.files = new Map(); this.byName = new Map(); this.shaders = new Map(); this.warned = new Set();
+    for (const [path, read] of sources) {
+      const key = path.toLowerCase().replace(/^.*?shaders\//, ''); this.files.set(key, read);
+      if (key.endsWith('.shader')) { const name = /^\s*Shader\s+"([^"]+)"/m.exec(read())?.[1]; if (name && !(this.byName.has(name) && / - copy/.test(key))) this.byName.set(name, read); }
+    }
     this.buffers = [0, 1, 2].map(() => gl.createBuffer()); this.index = gl.createBuffer();
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     [[3, 0], [2, 1], [4, 2]].forEach(([n, i]) => { gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[i]); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.index);
-    // Draw into a texture first, because its alpha records which parts are covered. The level uses that to
-    // put its far layers behind creatures, and distant backgrounds and the sky go behind everything.
-    this.target = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.target);
-    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, WIDTH, HEIGHT);
-    this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
+    this.target = this.blank(WIDTH, HEIGHT); this.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.target, 0);
-    this.white = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.white);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]));
+    const flat = (...c) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(c)); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); return { gl: t, w: 1, h: 1 }; };
+    this.plain = { white: flat(255, 255, 255, 255), black: flat(0, 0, 0, 0), gray: flat(128, 128, 128, 128), grey: flat(128, 128, 128, 128), bump: flat(128, 128, 255, 255) };
+    for (const n of FIRST) this.shader(n, []);
   }
-  link(v, f) {
-    const gl = this.gl, p = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) {
-      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-      gl.attachShader(p, s);
+  blank(w, h) {
+    const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    return t;
+  }
+  warn(name, e) { if (this.warned.has(name)) return; this.warned.add(name); console.warn(`shader ${name}: ${e.message ?? e}`); }
+
+  // ---- Shaders
+  include(file) { const f = file.toLowerCase().replace(/\\/g, '/').replace(/^(\.\.?\/)+/, ''); const k = this.files.has(f) ? f : [...this.files.keys()].find(x => x.endsWith('/' + f)); return k ? this.files.get(k)() : null; }
+  source(name) {
+    if (!this.shaders.has(name)) {
+      let s = null; const read = this.byName.get(name);
+      try { if (read) s = parseShader(read()); else this.warn(name, 'not in the game folder'); } catch (e) { this.warn(name, e); }
+      if (s) { s.builds = new Map(); s.known = new Set([...read().matchAll(/multi_compile\w*\s+([^\n]*)/g)].flatMap(m => m[1].trim().split(/\s+/)).concat('RIPPLE', 'ripple_other_side', 'ripple_other_side_alt', 'ripple_both_sides', 'ripple_clip_distortion')); }
+      this.shaders.set(name, s);
     }
-    gl.linkProgram(p);
-    const u = Object.fromEntries(['size', 'tex', 'palette', 'fog', 'front'].map(n => [n, gl.getUniformLocation(p, n)]));
-    gl.useProgram(p); gl.uniform2f(u.size, WIDTH, HEIGHT); gl.uniform1i(u.tex, 0); gl.uniform1i(u.palette, 1); gl.uniform1f(u.fog, 0.35);
-    return { p, u };
+    return this.shaders.get(name);
   }
-  begin() {
-    const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, WIDTH, HEIGHT);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.bindVertexArray(this.vao);
+  // A shader with a certain set of keywords, as a list of things to do.
+  shader(name, own) {
+    const s = this.source(name); if (!s) return null;
+    const on = [...new Set([...own, ...this.keywords])].filter(k => s.known.has(k)).sort(), key = on.join(' ');
+    if (!s.builds.has(key)) {
+      const steps = [];
+      for (const x of s.steps) {
+        if (x.grab) { steps.push(x); continue; }
+        if (x.use) { const [, shader, pass] = /^(.*)\/([^/]+)$/.exec(x.use) ?? [], other = this.source(shader)?.steps.find(y => y.name?.toUpperCase() === pass.toUpperCase()); if (other) steps.push(this.build(name, { ...other }, on)); continue; }
+        steps.push(this.build(name, x, on));
+      }
+      s.builds.set(key, steps.filter(Boolean));
+    }
+    return s.builds.get(key);
+  }
+  build(name, pass, keywords) {
+    const gl = this.gl;
+    try {
+      const code = translatePass(pass.program, keywords, f => this.include(f)), program = gl.createProgram(), parts = [];
+      for (const [type, src] of [[gl.VERTEX_SHADER, code.vertex], [gl.FRAGMENT_SHADER, code.fragment]]) { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); gl.attachShader(program, o); parts.push(o); }
+      gl.linkProgram(program);
+      return { name, program, parts, list: code.uniforms, blend: pass.blend, op: pass.op, mask: pass.mask, defaults: this.source(name).defaults, ready: false, version: 0 };
+    } catch (e) { this.warn(name, e); return null; }
+  }
+  // Compiling runs beside drawing where the browser allows it. Until a shader is ready, its sprites are left out.
+  usable(s) {
+    if (s.ready) return true; if (s.broken) return false; const gl = this.gl;
+    if (this.parallel && !VITAL.has(s.name) && !gl.getProgramParameter(s.program, this.parallel.COMPLETION_STATUS_KHR)) return false;
+    if (!gl.getProgramParameter(s.program, gl.LINK_STATUS)) { s.broken = true; this.warn(s.name, s.parts.map(o => gl.getShaderInfoLog(o)).join(' ').slice(0, 300) || gl.getProgramInfoLog(s.program)); return false; }
+    gl.useProgram(s.program); let unit = 0; s.samplers = []; s.values = [];
+    for (const u of s.list) {
+      const at = gl.getUniformLocation(s.program, u.glsl); if (!at) continue;
+      if (u.type.k === 'sampler') { gl.uniform1i(at, unit); s.samplers.push({ name: u.name, unit: unit++ }); } else s.values.push({ ...u, at, of: /^(.*)_(TexelSize|ST)$/.exec(u.name) });
+    }
+    s.parts.forEach(o => gl.deleteShader(o)); s.parts = null; return s.ready = true;
+  }
+  set(u, v) {
+    const gl = this.gl, t = u.type, a = t.k === 'array' ? t.of : t;
+    if (t.k === 'array') { const n = Math.min(v.length, t.len * a.n); gl[`uniform${a.n}fv`](u.at, v.length === t.len * a.n ? v : Float32Array.from({ length: n }, (_, i) => v[Math.floor(i / a.n) * 4 + i % a.n] ?? 0)); return; }
+    if (a.k === 'f') gl[`uniform${a.n}fv`](u.at, a.n === 1 ? [v[0]] : Array.from(v).concat(0, 0, 0).slice(0, a.n)); else if (a.k === 'i' || a.k === 'b') gl[`uniform${a.n}iv`](u.at, Array.from(v).concat(0, 0, 0).slice(0, a.n).map(Math.trunc)); else if (a.k === 'u') gl[`uniform${a.n}uiv`](u.at, Array.from(v).slice(0, a.n).map(x => x >>> 0));
+  }
+  builtin(name) {
+    const t = this.time;
+    switch (name) {
+      case '_Time': return [t / 20, t, t * 2, t * 3]; case '_SinTime': return [8, 4, 2, 1].map(d => Math.sin(t / d)); case '_CosTime': return [8, 4, 2, 1].map(d => Math.cos(t / d)); case 'unity_DeltaTime': return [1 / 60, 60, 1 / 60, 60];
+      case '_ScreenParams': return [WIDTH, HEIGHT, 1 + 1 / WIDTH, 1 + 1 / HEIGHT]; case 'rainweb_Screen': return [WIDTH, HEIGHT, 0, 0]; case '_ProjectionParams': return [1, 0.3, 1000, 0.001]; default: return null;
+    }
+  }
+  find(s, name, main) {
+    if (name === '_MainTex') return main;
+    const g = this.globalTextures.get(name); if (g !== undefined) return this.textures.get(g) ?? this.plain.black; // set by the game, but to a picture this renderer does not make
+    return this.grabs.get(name) ?? this.plain[s.defaults[name]?.texture || 'gray'] ?? this.plain.gray;
+  }
+
+  // ---- Called from Runner.cs
+  upload(id, w, h, flags, view) { // flags: 1 = sharp pixels, 2 = repeat
+    const gl = this.gl; let t = this.textures.get(id); if (!t) this.textures.set(id, t = { gl: gl.createTexture() }); t.w = w; t.h = h;
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.gl); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, view.slice());
+    const f = flags & 1 ? gl.NEAREST : gl.LINEAR, r = flags & 2 ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, r); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, r);
+  }
+  global(name, x, y, z, w) { this.globals.set(name, [x, y, z, w]); this.version++; }
+  globalArray(name, view) { const b = view.slice(); this.globals.set(name, new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4)); this.version++; }
+  globalTexture(name, id) { this.globalTextures.set(name, id); }
+  keyword(name, on) { if (on) this.keywords.add(name); else this.keywords.delete(name); }
+
+  begin(seconds) {
+    const gl = this.gl; this.time = seconds; this.version++; this.grabbed = new Set(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, WIDTH, HEIGHT);
+    gl.colorMask(true, true, true, true); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.bindVertexArray(this.vao);
   }
   end() {
-    const gl = this.gl;
-    // Whatever nothing has covered is sky.
-    const full = new Float32Array([0, 0, 0, WIDTH * 2, 0, 0, 0, HEIGHT * 2, 0]);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[0]); gl.bufferData(gl.ARRAY_BUFFER, full, gl.STREAM_DRAW);
-    for (const b of [1, 2]) { gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[b]); gl.bufferData(gl.ARRAY_BUFFER, 48, gl.STREAM_DRAW); }
-    gl.useProgram(this.programs.sky.p); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.textures.get(this.paletteId) ?? this.white);
-    gl.blendFunc(gl.ONE_MINUS_DST_ALPHA, gl.ONE); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    const gl = this.gl; gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
     gl.blitFramebuffer(0, 0, WIDTH, HEIGHT, 0, 0, WIDTH, HEIGHT, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   }
-  // Called from Runner.cs. flags: 1 = sharp pixels, 2 = repeat.
-  upload(id, w, h, flags, view) {
-    const gl = this.gl; let t = this.textures.get(id);
-    if (!t) this.textures.set(id, t = gl.createTexture());
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, view.slice());
-    const f = flags & 1 ? gl.NEAREST : gl.LINEAR, r = flags & 2 ? gl.REPEAT : gl.CLAMP_TO_EDGE;
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, r); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, r);
+  grab({ grab, named }) {
+    if (named && this.grabbed.has(grab)) return; this.grabbed.add(grab);
+    const gl = this.gl; let t = this.grabs.get(grab); if (!t) this.grabs.set(grab, t = { gl: this.blank(WIDTH, HEIGHT), w: WIDTH, h: HEIGHT });
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.gl); gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, WIDTH, HEIGHT);
   }
-  palette(id) { this.paletteId = id; }
-  layer(name, texture, xyz, uv, rgba, indices) {
-    if (!this.seen.has(name)) { this.seen.add(name); console.debug(`shader ${name}: ${skipped(name) ? 'not drawn' : KINDS[name] ?? 'plain'}`); }
-    if (skipped(name)) return;
-    const gl = this.gl, kind = KINDS[name] ?? 'plain', { p, u } = this.programs[kind];
+  factor(f) {
+    const gl = this.gl; return { one: gl.ONE, zero: gl.ZERO, srccolor: gl.SRC_COLOR, srcalpha: gl.SRC_ALPHA, dstcolor: gl.DST_COLOR, dstalpha: gl.DST_ALPHA, oneminussrccolor: gl.ONE_MINUS_SRC_COLOR, oneminussrcalpha: gl.ONE_MINUS_SRC_ALPHA, oneminusdstcolor: gl.ONE_MINUS_DST_COLOR, oneminusdstalpha: gl.ONE_MINUS_DST_ALPHA }[f.toLowerCase()];
+  }
+  layer(name, keywords, texture, xyz, uv, rgba, indices) {
+    const steps = this.shader(name, keywords ? keywords.split(' ') : []); if (!steps?.length) return;
+    const passes = steps.filter(s => s.program); if (!passes.every(s => this.usable(s))) return;
+    const gl = this.gl, main = this.textures.get(texture) ?? this.plain.white, n = indices.length / 4;
     [xyz, uv, rgba].forEach((v, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[i]); gl.bufferData(gl.ARRAY_BUFFER, v.slice(), gl.STREAM_DRAW); });
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices.slice(), gl.STREAM_DRAW);
-    const n = indices.length / 4;
-    gl.useProgram(p);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.textures.get(this.paletteId) ?? this.white);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.textures.get(texture) ?? this.white);
-    if (kind === 'level') {
-      gl.uniform1i(u.front, 1); gl.blendFunc(gl.ONE, gl.ZERO); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0);
-      gl.uniform1i(u.front, 0); gl.blendFunc(gl.ONE_MINUS_DST_ALPHA, gl.ONE); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0);
-      return;
+    for (const s of steps) {
+      if (s.grab) { this.grab(s); continue; }
+      gl.useProgram(s.program); const bound = new Map();
+      for (const t of s.samplers) { const x = this.find(s, t.name, main); bound.set(t.name, x); gl.activeTexture(gl.TEXTURE0 + t.unit); gl.bindTexture(gl.TEXTURE_2D, x.gl); }
+      const fresh = s.version !== this.version; s.version = this.version;
+      for (const u of s.values) {
+        if (u.of) { // sizes belong to a texture, which can differ from batch to batch
+          const [, tex, kind] = u.of, x = bound.get(tex) ?? this.find(s, tex, main); this.set(u, kind === 'ST' ? [1, 1, 0, 0] : [1 / x.w, 1 / x.h, x.w, x.h]); continue;
+        }
+        if (fresh) this.set(u, this.builtin(u.name) ?? this.globals.get(u.name) ?? s.defaults[u.name]?.value ?? [0, 0, 0, 0]);
+      }
+      if (!s.blend?.length) gl.disable(gl.BLEND);
+      else { gl.enable(gl.BLEND); const f = s.blend.map(x => this.factor(x)); gl.blendFuncSeparate(f[0], f[1], f[2] ?? f[0], f[3] ?? f[1]); }
+      gl.blendEquation(/^min$/i.test(s.op) ? gl.MIN : /^max$/i.test(s.op) ? gl.MAX : /^revsub$/i.test(s.op) ? gl.FUNC_REVERSE_SUBTRACT : gl.FUNC_ADD);
+      const m = s.mask?.toUpperCase(); gl.colorMask(!m || m.includes('R'), !m || m.includes('G'), !m || m.includes('B'), !m || m.includes('A'));
+      gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0);
     }
-    if (kind === 'behind') gl.blendFunc(gl.ONE_MINUS_DST_ALPHA, gl.ONE);
-    else if (kind === 'add' || kind === 'glow' || kind === 'light') gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE);
-    else gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, 0);
   }
 }

@@ -8,7 +8,7 @@ const le = (v, n) => Array.from({ length: n }, (_, i) => Number(BigInt(v) >> Big
 const be = (v, n) => le(v, n).reverse();
 const txt = s => [...new TextEncoder().encode(s)];
 
-function bank({ mode, rateIndex = 9, channels = 1, samples, crc, data }) {
+function bank({ mode, rateIndex = 8, channels = 1, samples, crc, data }) {
   const extra = crc === undefined ? [] : [...le(11 * 2 ** 25 + 4 * 2, 4), ...le(crc, 4)];
   const head = BigInt(extra.length ? 1 : 0) | BigInt(rateIndex) << 1n | BigInt(channels === 2 ? 1 : 0) << 5n | BigInt(samples) << 34n;
   return new Uint8Array([...txt('FSB5'), ...le(1, 4), ...le(1, 4), ...le(8 + extra.length, 4), ...le(0, 4), ...le(data.length, 4), ...le(mode, 4), ...new Array(32).fill(0), ...le(head, 8), ...extra, ...data]);

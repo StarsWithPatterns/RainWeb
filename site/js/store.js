@@ -1,4 +1,4 @@
-// A small key-value store in the browser (IndexedDB). It holds the chosen folder and the game's save files.
+// A small key-value store in the browser (IndexedDB). It holds the game's save files.
 
 function open() {
   return new Promise((yes, no) => {

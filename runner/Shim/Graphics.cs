@@ -198,19 +198,33 @@ public static class TextAssetP
 [Patch("UnityEngine.Shader")]
 public static class ShaderP
 {
-    static readonly Dictionary<string, int> ids = new();
+    static readonly Dictionary<string, int> ids = new(); static readonly List<string> names = [""];
+    static readonly ConditionalWeakTable<Shader, string> found = new();
+    // What changed since the page last heard. Shader values are shared by everything that is drawn.
+    public static readonly Dictionary<int, Vector4> Values = new(); public static readonly HashSet<int> Changed = new();
+    public static readonly Dictionary<int, Vector4[]> Arrays = new(); public static readonly HashSet<int> ChangedArrays = new();
     public static readonly Dictionary<int, Texture> Textures = new();
-    public static readonly Dictionary<int, Vector4> Vectors = new();
-    public static readonly Dictionary<int, float> Floats = new();
-    public static Shader Find(string n) => (Shader)RuntimeHelpers.GetUninitializedObject(typeof(Shader));
-    public static int PropertyToID(string n) { if (!ids.TryGetValue(n, out var i)) ids[n] = i = ids.Count + 1; return i; }
+    public static readonly HashSet<string> Keywords = new(); public static readonly Dictionary<string, bool> Switched = new();
+    public static string Name(int id) => names[id];
+    public static string NameOf(Shader s) => s is not null && found.TryGetValue(s, out var n) ? n : "";
+    public static Shader Find(string n) { var s = (Shader)RuntimeHelpers.GetUninitializedObject(typeof(Shader)); found.Add(s, n); return s; }
+    public static int PropertyToID(string n) { if (!ids.TryGetValue(n, out var i)) { ids[n] = i = names.Count; names.Add(n); } return i; }
+    static void Set(int id, Vector4 v) { if (Values.TryGetValue(id, out var o) && o.x == v.x && o.y == v.y && o.z == v.z && o.w == v.w) return; Values[id] = v; Changed.Add(id); }
     public static void SetGlobalTexture(int id, Texture t) => Textures[id] = t;
     public static void SetGlobalTexture(string n, Texture t) => Textures[PropertyToID(n)] = t;
-    public static void SetGlobalFloat(int id, float v) => Floats[id] = v;
-    public static void SetGlobalFloat(string n, float v) => Floats[PropertyToID(n)] = v;
-    public static float GetGlobalFloat(string n) => Floats.TryGetValue(PropertyToID(n), out var v) ? v : 0;
-    public static void SetGlobalVector(int id, Vector4 v) => Vectors[id] = v;
-    public static void SetGlobalVector(string n, Vector4 v) => Vectors[PropertyToID(n)] = v;
+    public static void SetGlobalFloat(int id, float v) => Set(id, new Vector4(v, 0, 0, 0));
+    public static void SetGlobalFloat(string n, float v) => Set(PropertyToID(n), new Vector4(v, 0, 0, 0));
+    public static void SetGlobalInt(int id, int v) => Set(id, new Vector4(v, 0, 0, 0));
+    public static void SetGlobalInt(string n, int v) => Set(PropertyToID(n), new Vector4(v, 0, 0, 0));
+    public static float GetGlobalFloat(string n) => Values.TryGetValue(PropertyToID(n), out var v) ? v.x : 0;
+    public static void SetGlobalVector(int id, Vector4 v) => Set(id, v);
+    public static void SetGlobalVector(string n, Vector4 v) => Set(PropertyToID(n), v);
+    public static void SetGlobalColor(int id, Color c) => Set(id, new Vector4(c.r, c.g, c.b, c.a));
+    public static void SetGlobalColor(string n, Color c) => Set(PropertyToID(n), new Vector4(c.r, c.g, c.b, c.a));
+    public static void SetGlobalVectorArray(string n, Vector4[] v) { int id = PropertyToID(n); Arrays[id] = v; ChangedArrays.Add(id); }
+    public static void EnableKeyword(string k) { if (Keywords.Add(k)) Switched[k] = true; }
+    public static void DisableKeyword(string k) { if (Keywords.Remove(k)) Switched[k] = false; }
+    public static bool IsKeywordEnabled(string k) => Keywords.Contains(k);
 }
 
 [Patch("UnityEngine.MeshFilter")]

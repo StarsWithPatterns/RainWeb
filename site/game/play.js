@@ -7,7 +7,7 @@ import { getAll, put } from '../js/store.js';
 const WIDTH = 1366, HEIGHT = 768;
 const DATA = ['globalgamemanagers', 'resources.assets', 'resources.assets.resS', 'sharedassets0.assets'];
 // Parts of StreamingAssets that are not read as loose files. Mods and the paid expansions are not supported yet.
-const LEAVE = new Set(['mods', 'mergedmods', 'assetbundles', 'aa', 'eos', 'shaders']);
+const LEAVE = new Set(['mods', 'mergedmods', 'assetbundles', 'aa', 'eos']);
 const GAME_KEYS = /^(Arrow|Key|Digit|Space|Enter|Escape|Backspace|Tab|Shift)/;
 
 // Splits where StreamingAssets was found into the folder above it, which holds the game code.
@@ -34,12 +34,19 @@ export async function collect(root, sa, saPath, tick = () => {}) {
   if (!dlls.length) throw new Error('This folder has no game code in it. Choose the whole Rain World folder, the one that contains RainWorld_Data.');
   if (!dlls.some(n => n.name.toLowerCase() === 'mono.cecil.dll')) throw new Error('Mono.Cecil.dll is missing from RainWorld_Data/Managed. The site needs version 1.9 or later of the game.');
   const files = []; await walk(sa, '', files, tick);
+  files.sort((a, b) => a[0] < b[0] ? -1 : 1); // the same order every time
   const data = [], bundles = [];
   for (const n of DATA) { const f = await root.getFile(at(n)); if (f) data.push([n, f]); }
   for (const n of BUNDLES) { const f = await sa.getFile(`AssetBundles/${n}`); if (f) bundles.push([n, f]); }
   const above = base ? dataFolder(base) : null;
   const player = above === null ? null : await root.getFile(above ? `${above}/UnityPlayer.dll` : 'UnityPlayer.dll');
   return { dlls: await Promise.all(dlls.map(async n => [n.name.replace(/\.dll$/i, ''), await n.getFile()])), files, data, bundles, player };
+}
+
+// The same files as paths inside the game folder, ready to be stored in the browser.
+export function toStore({ dlls, files, data, bundles, player }) {
+  const d = 'RainWorld_Data/', sa = d + 'StreamingAssets/';
+  return [...(player ? [['UnityPlayer.dll', player]] : []), ...dlls.map(([n, f]) => [`${d}Managed/${n}.dll`, f]), ...data.map(([n, f]) => [d + n, f]), ...bundles.map(([n, f]) => [`${sa}AssetBundles/${n}`, f]), ...files.map(([p, f]) => [sa + p, f])];
 }
 
 export class Player {

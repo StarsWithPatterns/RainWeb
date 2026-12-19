@@ -14,7 +14,7 @@ export function readBank(bytes) {
   const version = v.getUint32(4, true), headers = v.getUint32(12, true), names = v.getUint32(16, true), mode = v.getUint32(24, true);
   const start = version === 0 ? 64 : 60;
   const raw = v.getBigUint64(start, true); let more = Number(raw & 1n), p = start + 8;
-  let rate = RATES[Number(raw >> 1n & 15n) - 1] ?? 44100, channels = [1, 2, 6, 8][Number(raw >> 5n & 3n)], crc = 0;
+  let rate = RATES[Number(raw >> 1n & 15n)] ?? 44100, channels = [1, 2, 6, 8][Number(raw >> 5n & 3n)], crc = 0;
   const samples = Number(raw >> 34n);
   while (more) {
     const c = v.getUint32(p, true), size = c >>> 1 & 0xffffff, type = c >>> 25; p += 4; more = c & 1;
