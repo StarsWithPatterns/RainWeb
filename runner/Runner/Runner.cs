@@ -67,8 +67,9 @@ public static class Runner
         RainWorld.LoadIndexMapsIntoMemory(RainWorld.worldVersion);
         rw.rewiredDelegateFunc = (_, _) => { };
         if (merged != null && packStamp == Files.Stamp()) Files.Rewrite(merged); else merged = null;
-        ModManager.RefreshModsLists(rw); ExtEnumInitializer.InitTypes();
-        rw.ProcessManagerInitializsation(); rw.started = true;
+        rw.options.lastGameVersion ??= RainWorld.GAME_VERSION_STRING; // without it, the game takes this for an update and switches RainWeb off
+        RainWebMod.Install(); ModManager.RefreshModsLists(rw); ExtEnumInitializer.InitTypes();
+        rw.ProcessManagerInitializsation(); rw.started = true; ProcessManager.fontHasBeenLoaded = true; // pop-ups wait for this
         if (ModManager.ActiveMods.Count > 0)
         {
             if (merged == null) { rw.progression ??= new PlayerProgression(rw, true, false); Merge(); rw.progression = null; }
@@ -116,6 +117,7 @@ public static class Runner
         var target = room == "" ? ProcessManager.ProcessID.MainMenu : ProcessManager.ProcessID.Game;
         if (room != "") { pm.menuSetup.startGameCondition = ProcessManager.MenuSetup.StoryGameInitCondition.RegionSelect; pm.menuSetup.regionSelectRoom = room; }
         else theme = pm.musicPlayer?.song == null; // the title music belongs to the opening credits, which are skipped
+        if (pm.dialog != null) pm.StopSideProcess(pm.dialog); // an open pop-up would hold everything up
         if (pm.currentMainLoop != null) { pm.RequestMainProcessSwitch(target, 0f); return; }
         pm.PreSwitchMainProcess(target); pm.PostSwitchMainProcess(target); // nothing to fade out of yet
     }
@@ -134,7 +136,7 @@ public static class Runner
         Env.Advance((float)Math.Clamp(ms / 1000, 0.001, 0.075));
         if (rainIn >= 0 && rw.processManager.currentMainLoop is RainWorldGame { world.rainCycle: { } cycle }) { cycle.timer = Math.Max(0, cycle.cycleLength - rainIn * 40); rainIn = -1; }
         // Unity logs an error inside an update and carries on with the next one. Do the same.
-        try { ThreadShim.Pump(); KeepSave(); KeepMods(); if (rw.LoadModResourcesCheck) rw.LoadModResources(); rw.processManager.Update(Env.DeltaTime); if (theme && rw.processManager.musicPlayer is { } music) { theme = false; music.RequestIntroRollMusic(); } } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
+        try { ThreadShim.Pump(); KeepSave(); KeepMods(); if (rw.LoadModResourcesCheck) rw.LoadModResources(); ModManager.NonPrepackagedModsInstalled = false; rw.processManager.Update(Env.DeltaTime); RainWebMod.Update(rw); if (theme && rw.processManager.musicPlayer is { } music) { theme = false; music.RequestIntroRollMusic(); } } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
         try { Futile.instance.Update(); Futile.instance.LateUpdate(); Submit(); } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
         if (browser && Sound.Flush() is { } commands) Page.Sound(commands);
         return !Env.QuitRequested;
@@ -179,6 +181,6 @@ public static class Runner
     public static string Status()
     {
         var m = rw?.processManager?.currentMainLoop; var g = m as RainWorldGame; var p = g?.FirstRealizedPlayer;
-        return $"{m?.ID?.value ?? "loading"}|{g?.cameras[0]?.room?.abstractRoom.name}|{(p == null ? "" : p.dead ? "dead" : "alive")}|{errors}";
+        return $"{m?.ID?.value ?? "loading"}|{g?.cameras[0]?.room?.abstractRoom.name}|{(p == null ? "" : p.dead ? "dead" : "alive")}|{errors}|{(g?.pauseMenu != null || rw?.processManager?.dialog != null ? 1 : 0)}";
     }
 }

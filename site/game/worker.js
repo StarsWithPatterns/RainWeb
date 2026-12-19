@@ -10,7 +10,7 @@ const LOOSE = ['palettes/noise', 'palettes/noise2', 'palettes/textgradient', 'pa
 const wanted = path => path.startsWith('atlases/') ? !/font.*(chi|jap|kor|rus|tha)|ps4glyphs|copy/.test(path) : LOOSE.includes(path);
 
 let host, renderer, blobs, opened, running = false, last = 0, frames = 0, since = 0;
-let settings = { scale: 1, fps: 0, quality: '' }, next = 0;
+let scene = false, settings = { scale: 1, fps: 0, quality: '' }, next = 0;
 const input = { codes: new Set(), tapped: new Set(), x: -1, y: -1, buttons: 0, clicked: 0, wheel: 0 };
 const say = text => postMessage({ type: 'progress', text });
 const breathe = () => new Promise(r => setTimeout(r, 30));
@@ -70,6 +70,9 @@ function step(now) {
     renderer.begin(now / 1000); on = host.Frame(Math.max(0, now - last)); renderer.end();
   } catch (e) { return fail(e); }
   last = now; frames++;
+  if (frames % 8 === 0) { // tells the page when slugcat is on screen, for the touch buttons
+    const [screen, , , , busy] = host.Status().split('|'), playing = /^(Game|SlideShow|IntroRoll)$/.test(screen) && busy !== '1'; if (playing !== scene) postMessage({ type: 'scene', playing: scene = playing });
+  }
   if (!on) { running = false; postMessage({ type: 'quit' }); return; }
   if (now - since > 1000) {
     const [screen, room, slugcat, errors] = host.Status().split('|');

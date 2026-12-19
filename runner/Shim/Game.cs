@@ -80,7 +80,7 @@ public static class ControlSetupP
     }
     static bool Down(global::Options.ControlSetup c, int a, bool up, Func<KeyCode, bool> key, Func<int, bool> mouse)
     {
-        if (c.index != 0) return false; int v = Set(c, Twin(a), up);
+        if (c.index != 0) return false; int v = Set(c, Twin(a), up); if (Keys.Touched(Twin(a), up, key == Keys.Pressed)) return true;
         if (v is >= 0 and < Key && !Menu(a) && mouse(v)) return true;
         foreach (var k in Keyboard(c, a, up)) if (key(k)) return true;
         return false;
@@ -165,13 +165,16 @@ public static class Keys
     public static bool Button(int b) => (buttons >> b & 1) != 0;
     public static bool ButtonDown(int b) => Button(b) && (lastButtons >> b & 1) == 0;
     public static bool ButtonUp(int b) => !Button(b) && (lastButtons >> b & 1) != 0;
-    public static bool Any => now.Count > 0 || buttons != 0;
+    public static bool Any => now.Count > 0 || touch.Count > 0 || buttons != 0;
+    // The buttons on a touch screen stand for actions, not for keys: "T:0,1" is action 0, forwards.
+    static HashSet<string> touch = new(), touchBefore = new();
+    public static bool Touched(int a, bool up, bool only) { var t = $"T:{a},{(up ? 1 : 0)}"; return touch.Contains(t) && !(only && touchBefore.Contains(t)); }
     public static float Wheel => wheel;
     // codes: browser key names, separated by spaces
     public static void Set(string codes, float x, float y, int mask, float scroll)
     {
-        before = now; lastButtons = buttons; now = new(); buttons = mask; mouse = new Vector2(x, y); wheel = scroll;
-        foreach (var c in codes.Split(' ', StringSplitOptions.RemoveEmptyEntries)) if (Code(c) is { } k) { now.Add(k); if (!before.Contains(k)) Latest = k; }
+        touchBefore = touch; touch = new(); before = now; lastButtons = buttons; now = new(); buttons = mask; mouse = new Vector2(x, y); wheel = scroll;
+        foreach (var c in codes.Split(' ', StringSplitOptions.RemoveEmptyEntries)) if (c.StartsWith("T:")) touch.Add(c); else if (Code(c) is { } k) { now.Add(k); if (!before.Contains(k)) Latest = k; }
         for (int b = 0; b < 3; b++) if (ButtonDown(b)) LatestButton = b;
     }
     static KeyCode? Code(string c) => c switch

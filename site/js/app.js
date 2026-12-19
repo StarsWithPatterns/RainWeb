@@ -106,9 +106,9 @@ loader.forget.addEventListener('click', async () => { copying?.cancel(); copying
 pack.load().then(p => { if (p && !picked && !copying) { picked = VFS.fromFileList(p.files); show(p.name, p.size); warm(); if (!p.files.some(f => f.path.includes('/StreamingAssets/mods/'))) tell('Choose the game files once more to add Downpour and Dev Tools. The files saved by the older version of this page do not include them.'); } });
 
 // Performance settings, kept in this browser.
-const perf = { scale: $('set-scale'), fps: $('set-fps'), quality: $('set-quality'), sharp: $('set-sharp') };
+const perf = { scale: $('set-scale'), fps: $('set-fps'), quality: $('set-quality'), sharp: $('set-sharp'), touch: $('set-touch') };
 try { for (const [k, v] of Object.entries(JSON.parse(localStorage.getItem('performance') ?? '{}'))) if (perf[k]) { if (k === 'sharp') perf[k].checked = v; else if ([...perf[k].options].some(o => o.value === String(v))) perf[k].value = v; } } catch { /* unreadable settings are ignored */ }
-const perfNow = () => ({ scale: +perf.scale.value, fps: +perf.fps.value, quality: perf.quality.value, sharp: perf.sharp.checked });
+const perfNow = () => ({ scale: +perf.scale.value, fps: +perf.fps.value, quality: perf.quality.value, sharp: perf.sharp.checked, touch: perf.touch.value });
 const perfChanged = () => { const p = perfNow(); try { localStorage.setItem('performance', JSON.stringify(p)); } catch { /* private window */ } player.set(p); };
 for (const el of Object.values(perf)) el.addEventListener('change', perfChanged);
 

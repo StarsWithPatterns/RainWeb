@@ -4,6 +4,7 @@ import { Mixer } from './mixer.js';
 import { BUNDLES } from './sounds.js';
 import { get, getAll, put } from '../js/store.js';
 import { prepared, forget } from './prepare.js';
+import { Touch, taps } from './touch.js';
 
 const WIDTH = 1366, HEIGHT = 768;
 const DATA = ['globalgamemanagers', 'resources.assets', 'resources.assets.resS', 'sharedassets0.assets'];
@@ -62,13 +63,15 @@ export function toStore({ dlls, files, data, bundles, player }) {
 export class Player {
   constructor(els) {
     this.els = els; this.worker = null; this.mixer = null; this.ready = false; this.root = null;
+    this.touch = new Touch(els.panel, (code, down) => this.post({ type: 'key', code, down }));
+    this.tap = taps(m => this.post({ type: 'mouse', wheel: 0, ...m }));
     addEventListener('keydown', e => this.key(e, true));
     addEventListener('keyup', e => this.key(e, false));
-    addEventListener('blur', () => this.post({ type: 'release' }));
+    addEventListener('blur', () => { this.touch.release(); this.post({ type: 'release' }); });
     document.addEventListener('visibilitychange', () => { if (this.open && this.ready) this.sleep(document.hidden); });
     els.close.addEventListener('click', () => this.close());
-    els.full.addEventListener('click', () => { els.full.blur(); if (document.fullscreenElement) document.exitFullscreen(); else els.panel.requestFullscreen().then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => {}); });
-    for (const t of ['pointermove', 'pointerdown', 'pointerup']) els.screen.addEventListener(t, e => this.mouse(e));
+    els.full.addEventListener('click', () => { els.full.blur(); if (document.fullscreenElement) document.exitFullscreen(); else els.panel.requestFullscreen().then(() => { screen.orientation?.lock?.('landscape').catch(() => {}); return navigator.keyboard?.lock?.(['Escape']); }).catch(() => {}); });
+    for (const t of ['pointermove', 'pointerdown', 'pointerup', 'pointercancel']) els.screen.addEventListener(t, e => this.mouse(e));
     els.screen.addEventListener('wheel', e => { e.preventDefault(); this.mouse(e, -Math.sign(e.deltaY)); }, { passive: false });
     els.screen.addEventListener('contextmenu', e => e.preventDefault());
   }
@@ -82,13 +85,14 @@ export class Player {
   mouse(e, wheel = 0) {
     const r = this.els.screen.getBoundingClientRect(), k = Math.min(r.width / WIDTH, r.height / HEIGHT);
     const x = (e.clientX - r.left - (r.width - WIDTH * k) / 2) / k, y = HEIGHT - (e.clientY - r.top - (r.height - HEIGHT * k) / 2) / k;
+    if (e.pointerType === 'touch') { this.tap(e.type, x, y); return; }
     this.post({ type: 'mouse', x, y, buttons: e.buttons & 7, wheel });
   }
   say(text, error = false) { this.els.message.hidden = !text; this.els.message.textContent = text ?? ''; this.els.message.classList.toggle('error', error); }
   sleep(yes) { this.post({ type: yes ? 'pause' : 'resume' }); if (yes) this.mixer?.pause(); else this.mixer?.resume(); }
 
   // { scale, fps, quality, sharp }. Can change while the game runs.
-  set(settings) { this.settings = settings; this.els.screen.classList.toggle('sharp', settings.sharp); this.post({ type: 'settings', settings }); }
+  set(settings) { this.settings = settings; this.els.screen.classList.toggle('sharp', settings.sharp); this.touch.show(settings.touch ?? 'auto'); this.post({ type: 'settings', settings }); }
 
   // room: where to start, or an empty string for the main menu.
   async play(root, sa, saPath, room = '', again = false) {
@@ -127,12 +131,13 @@ export class Player {
     else if (m.type === 'quit') this.close();
     else if (m.type === 'error') { if (!this.ready) forget(); // in case what was kept is the problem
       this.say(`The game stopped: ${m.text}`, true); this.mixer?.close(); this.mixer = null; this.worker?.terminate(); this.worker = null; this.ready = false; }
+    else if (m.type === 'scene') this.touch.show(undefined, m.playing);
     else if (m.type === 'status') this.els.status.textContent = `${m.room ? `${m.room} · ` : ''}${Math.round(m.fps)} fps`;
   }
-  stop() { this.run = null; this.worker?.terminate(); this.worker = null; this.mixer?.close(); this.mixer = null; this.ready = false; this.els.screen.replaceChildren(); this.els.status.textContent = ''; }
+  stop() { this.run = null; this.touch.show(undefined, false); this.worker?.terminate(); this.worker = null; this.mixer?.close(); this.mixer = null; this.ready = false; this.els.screen.replaceChildren(); this.els.status.textContent = ''; }
   close() {
     if (document.fullscreenElement) document.exitFullscreen();
-    this.post({ type: 'release' }); this.els.panel.hidden = true;
+    this.touch.release(); this.post({ type: 'release' }); this.els.panel.hidden = true;
     if (this.ready) this.sleep(true); else this.stop();
   }
 }

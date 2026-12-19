@@ -19,6 +19,10 @@ public static class Files
         used = true; var paths = list.Split('\n'); Dir("");
         for (int i = 0; i < paths.Length; i++) if (paths[i].Length > 0) { files[paths[i]] = i; Dir(Parent(paths[i])).Add(paths[i]); }
     }
+    // Files that come with the runner, as if they were in the game folder.
+    static readonly List<byte[]> own = new();
+    public static void Own(string path, byte[] b) { own.Add(b); files[path] = -own.Count; Dir(Parent(path)).Add(path); }
+    static byte[] Load(int id) => id < 0 ? own[-id - 1] : Read(id);
     static string Parent(string p) { int i = p.LastIndexOf('/'); return i < 0 ? "" : p[..i]; }
     static List<string> Dir(string d)
     {
@@ -34,7 +38,7 @@ public static class Files
         var root = Env.StreamingAssets.Replace('\\', '/').ToLowerInvariant(); if (!p.StartsWith(root)) return null;
         return p[root.Length..].Trim('/');
     }
-    static byte[] Bytes(string p) { if (System.IO.File.Exists(p)) return System.IO.File.ReadAllBytes(p); return In(p) is { } k && Has(k) && files.TryGetValue(k, out var id) ? Read(id) : System.IO.File.ReadAllBytes(p); }
+    static byte[] Bytes(string p) { if (System.IO.File.Exists(p)) return System.IO.File.ReadAllBytes(p); return In(p) is { } k && Has(k) && files.TryGetValue(k, out var id) ? Load(id) : System.IO.File.ReadAllBytes(p); }
     static string Text(string p, Encoding e) { using var r = new StreamReader(new MemoryStream(Bytes(p)), e, true); return r.ReadToEnd(); }
     static bool Has(string k) => files.ContainsKey(k) && !gone.Contains(k);
     static string Full(string k) => Norm(Env.StreamingAssets + "/" + k);
@@ -78,7 +82,7 @@ public static class Files
         using var r = new BinaryReader(new MemoryStream(pack)); while (r.BaseStream.Position < pack.Length) { var p = Env.StreamingAssets + "/" + r.ReadString(); var b = r.ReadBytes(r.ReadInt32()); Make(p); System.IO.File.WriteAllBytes(p, b); }
     }
     // Changes when the player picks a different or updated game folder.
-    public static string Stamp() { uint h = 2166136261; foreach (var k in files.Keys) if (k.StartsWith("mods/")) foreach (var c in k) h = (h ^ c) * 16777619; return h.ToString("x8") + "-" + files.Count; }
+    public static string Stamp() { uint h = 2166136261; foreach (var (k, id) in files) if (id >= 0 && k.StartsWith("mods/")) foreach (var c in k) h = (h ^ c) * 16777619; return h.ToString("x8") + "-" + (files.Count - own.Count); }
     // Some screens list a folder through DirectoryInfo, which only sees real files. Give them empty ones with the right names.
     public static System.Security.Cryptography.MD5 MD5_Create() => new OwnMd5();
     public static DirectoryInfo DirectoryInfo_New(string p)

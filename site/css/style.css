@@ -111,6 +111,20 @@ html:has(.game:not([hidden])) { overflow: hidden; }
 #game-screen.sharp canvas { image-rendering: pixelated; }
 .game-actions { position: absolute; top: 0; right: 0; z-index: 2; display: flex; gap: 8px; align-items: center; padding: 8px; opacity: 0; transition: opacity .2s; font-size: 13px; }
 .game-actions:hover, .game-actions:focus-within, .game:has(.game-message:not([hidden])) .game-actions { opacity: 1; }
+.game.touching, .game.touching * { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.game.touching .game-actions { right: auto; left: 0; opacity: .55; padding: 4px; gap: 4px; flex-direction: column; align-items: stretch; font-size: 11px; }
+.game.touching .game-actions button { padding: 6px 4px; width: 66px; }
+.game.touching #game-status { display: none; }
+.touch { position: absolute; inset: 0; z-index: 1; pointer-events: none; --u: clamp(46px, 13vmin, 92px); font-size: calc(var(--u) * .23); font-weight: 600; color: #fff; }
+.touch > * { position: absolute; pointer-events: auto; display: grid; place-items: center; border-radius: 50%; background: #ffffff1f; border: 2px solid #ffffff59; text-shadow: 0 1px 3px #000; }
+.touch-stick { left: max(18px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.5); }
+.touch-stick div { width: 42%; height: 42%; border-radius: 50%; background: #ffffff59; pointer-events: none; }
+.touch-button { width: var(--u); height: var(--u); right: calc(max(14px, env(safe-area-inset-right)) + var(--x) * var(--u)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--y) * var(--u)); }
+.touch-button.on { background: #ffffff73; }
+.touch-jump { --x: .15; --y: .1; width: calc(var(--u) * 1.25); height: calc(var(--u) * 1.25); }
+.touch-grab { --x: 1.55; --y: .1; } .touch-throw { --x: .3; --y: 1.5; } .touch-special { --x: 1.5; --y: 1.3; scale: .8; }
+.touch-map { --x: 2.75; --y: .1; scale: .8; }
+.touch-pause { left: 50%; right: auto; bottom: auto; top: 8px; translate: -50%; width: auto; height: auto; padding: 5px 14px; border-radius: 99px; opacity: .7; }
 #game-status { color: #ccc; text-shadow: 0 1px 2px #000; }
 .game-message { position: relative; max-width: 46em; margin: 20px; padding: 14px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .game-message.error { color: #ff8a80; }
