@@ -1,0 +1,91 @@
+[hidden] { display: none !important; }
+:root {
+  --bg: #0e1014;
+  --panel: #161a21;
+  --panel-2: #1d222b;
+  --line: #2a303b;
+  --text: #d8dde6;
+  --muted: #8b94a3;
+  --accent: #e8b04a;
+  --accent-2: #6fc3d8;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+}
+.topbar h1 { font-size: 17px; margin: 0; letter-spacing: .02em; }
+.topbar .tag { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 8px; }
+.topbar-actions { display: flex; gap: 12px; align-items: center; }
+.status { color: var(--muted); font-size: 13px; }
+.status.error { color: #ff8a80; }
+
+button, .primary-alt {
+  font: inherit; color: var(--text); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+}
+button:hover, .primary-alt:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); color: #1b1407; border-color: var(--accent); font-weight: 600; padding: 9px 18px; }
+.primary-alt { display: inline-block; padding: 9px 18px; }
+button.ghost { background: transparent; }
+
+.welcome { flex: 1; display: grid; place-items: center; padding: 24px; }
+.card { max-width: 620px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; }
+.card h2 { margin-top: 0; }
+.pick { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 12px; }
+.drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; color: var(--muted); margin-bottom: 14px; }
+.drop.over, body.dragging .drop { border-color: var(--accent); color: var(--accent); }
+details summary { cursor: pointer; color: var(--accent-2); }
+.fineprint { color: var(--muted); font-size: 12px; margin-bottom: 0; }
+
+.app { flex: 1; display: flex; min-height: 0; }
+.sidebar { width: 290px; border-right: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+.search { padding: 10px; border-bottom: 1px solid var(--line); }
+.search input { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+.regions { overflow: auto; flex: 1; padding: 6px 0 20px; }
+.region > button {
+  width: 100%; text-align: left; border: 0; border-radius: 0; background: transparent;
+  padding: 7px 12px; display: flex; justify-content: space-between; gap: 8px;
+}
+.region > button:hover, .region.open > button { background: var(--panel-2); }
+.region .acr { color: var(--accent); font-weight: 600; margin-right: 6px; }
+.region .count { color: var(--muted); font-size: 12px; }
+.rooms { list-style: none; margin: 0; padding: 2px 0 8px; }
+.rooms li button {
+  width: 100%; text-align: left; border: 0; border-radius: 0; background: transparent;
+  padding: 3px 12px 3px 28px; font-size: 13px; color: var(--muted); display: flex; justify-content: space-between;
+}
+.rooms li button:hover { color: var(--text); background: var(--panel-2); }
+.rooms li button.active { color: var(--text); background: #2a2416; }
+.rooms .badge { font-size: 11px; padding: 0 5px; border-radius: 4px; background: var(--panel-2); color: var(--accent-2); }
+.rooms .missing { opacity: .5; }
+
+.viewer { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.viewer-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.viewer-head h2 { margin: 0; font-size: 18px; }
+.sub { color: var(--muted); font-size: 12.5px; }
+.controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.controls select, .controls input[type=number] { font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 3px 5px; }
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #07080a; cursor: grab; }
+.stage.dragging { cursor: grabbing; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hover { position: absolute; pointer-events: none; background: rgba(10,12,16,.9); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: 12px; white-space: nowrap; }
+.room-info { border-top: 1px solid var(--line); padding: 8px 14px; color: var(--muted); font-size: 12.5px; min-height: 34px; }
+.room-info a, .room-info button.link { color: var(--accent-2); background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+
+@media (max-width: 760px) {
+  .app { flex-direction: column; }
+  .sidebar { width: auto; max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--line); }
+}
