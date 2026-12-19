@@ -1,0 +1,1138 @@
+area,type,member,kind,assembly,references
+"Application, saves and platform",UnityEngine.Application,get_persistentDataPath(),call,Assembly-CSharp,15
+"Application, saves and platform",UnityEngine.Application,Quit(),call,Assembly-CSharp,7
+"Application, saves and platform",UnityEngine.Application,get_dataPath(),call,Assembly-CSharp,5
+"Application, saves and platform",UnityEngine.Application,get_dataPath(),call,Assembly-CSharp-firstpass,5
+"Application, saves and platform",UnityEngine.Application,get_streamingAssetsPath(),call,Assembly-CSharp-firstpass,5
+"Application, saves and platform",UnityEngine.Application,set_targetFrameRate(Int32),call,Assembly-CSharp,5
+"Application, saves and platform",UnityEngine.Application,get_dataPath(),call,GoKit,2
+"Application, saves and platform",UnityEngine.Application,get_isConsolePlatform(),call,Assembly-CSharp,2
+"Application, saves and platform",UnityEngine.Application,get_isEditor(),call,Assembly-CSharp-firstpass,2
+"Application, saves and platform",UnityEngine.Application,get_platform(),call,Assembly-CSharp-firstpass,2
+"Application, saves and platform",UnityEngine.Application,get_streamingAssetsPath(),call,Assembly-CSharp,2
+"Application, saves and platform",UnityEngine.Application,OpenURL(String),call,Assembly-CSharp,1
+"Application, saves and platform",UnityEngine.Application,add_logMessageReceivedThreaded(LogCallback),call,Assembly-CSharp,1
+"Application, saves and platform",UnityEngine.Application,get_isConsolePlatform(),call,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.Application,get_isEditor(),call,GoKit,1
+"Application, saves and platform",UnityEngine.Application,get_isMobilePlatform(),call,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.Application,get_isPlaying(),call,Assembly-CSharp,1
+"Application, saves and platform",UnityEngine.Application,get_persistentDataPath(),call,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.Application,get_systemLanguage(),call,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.Application,get_targetFrameRate(),call,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.Application/LogCallback,".ctor(Object,IntPtr)",call,Assembly-CSharp,1
+"Application, saves and platform",UnityEngine.PlayerPrefs,GetString(String),call,Assembly-CSharp,6
+"Application, saves and platform",UnityEngine.PlayerPrefs,HasKey(String),call,Assembly-CSharp,6
+"Application, saves and platform",UnityEngine.PlayerPrefs,Save(),call,Assembly-CSharp,6
+"Application, saves and platform",UnityEngine.PlayerPrefs,"SetString(String,String)",call,Assembly-CSharp,5
+"Application, saves and platform",UnityEngine.RuntimePlatform,,signature,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.SocialPlatforms.IAchievement,,signature,Assembly-CSharp-firstpass,4
+"Application, saves and platform",UnityEngine.SocialPlatforms.IAchievement,get_completed(),call,Assembly-CSharp,4
+"Application, saves and platform",UnityEngine.SocialPlatforms.IAchievement,,signature,Assembly-CSharp,2
+"Application, saves and platform",UnityEngine.SocialPlatforms.IAchievement,get_id(),call,Assembly-CSharp,2
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,,local,Assembly-CSharp-firstpass,12
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,get_id(),call,Assembly-CSharp-firstpass,7
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,,typeop,Assembly-CSharp-firstpass,5
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,get_completed(),call,Assembly-CSharp-firstpass,5
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,get_lastReportedDate(),call,Assembly-CSharp-firstpass,3
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,".ctor(String,Double,Boolean,Boolean,DateTime)",call,Assembly-CSharp-firstpass,2
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,SetCompleted(Boolean),call,Assembly-CSharp-firstpass,2
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,SetLastReportedDate(DateTime),call,Assembly-CSharp-firstpass,2
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,set_percentCompleted(Double),call,Assembly-CSharp-firstpass,2
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,,fieldtype,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.SocialPlatforms.Impl.Achievement,".ctor(String,Double)",call,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.SystemInfo,get_graphicsDeviceVersion(),call,Assembly-CSharp,1
+"Application, saves and platform",UnityEngine.SystemInfo,get_processorCount(),call,Assembly-CSharp,1
+"Application, saves and platform",UnityEngine.SystemLanguage,,signature,Assembly-CSharp-firstpass,1
+"Application, saves and platform",UnityEngine.SystemLanguage,,typeop,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AddressableAssets.Addressables,"LoadAssetsAsync(Object,Action`1)",call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AddressableAssets.Addressables,"LoadResourceLocationsAsync(Object,Type)",call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AddressableAssets.Addressables,Release(AsyncOperationHandle`1),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundle,Contains(String),call,Assembly-CSharp,5
+Asset loading and web requests,UnityEngine.AssetBundle,LoadAsset(String),call,Assembly-CSharp,4
+Asset loading and web requests,UnityEngine.AssetBundle,,fieldtype,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundle,,local,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundle,,signature,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundle,"LoadAssetAsync(String,Type)",call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundle,LoadFromFileAsync(String),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundle,Unload(Boolean),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleCreateRequest,,fieldtype,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleCreateRequest,,signature,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleCreateRequest,get_assetBundle(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleManifest,,fieldtype,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleManifest,,signature,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleManifest,,typearg,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleManifest,,typeop,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleManifest,GetAllAssetBundlesWithVariant(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleManifest,GetAllDependencies(String),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleRequest,,fieldtype,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.AssetBundleRequest,get_asset(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.Networking.DownloadHandler,get_data(),call,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.Networking.DownloadHandler,get_data(),call,Assembly-CSharp-firstpass,2
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,get_error(),call,Assembly-CSharp,6
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,,local,Assembly-CSharp,4
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,Dispose(),call,Assembly-CSharp,3
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,SendWebRequest(),call,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,get_downloadHandler(),call,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,get_downloadHandler(),call,Assembly-CSharp-firstpass,2
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,get_isDone(),call,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,get_result(),call,Assembly-CSharp-firstpass,2
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,,fieldtype,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,,signature,Assembly-CSharp,1
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,Dispose(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,Get(String),call,Assembly-CSharp,1
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,Get(String),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest,SendWebRequest(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest/Result,,fieldtype,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.Networking.UnityWebRequest/Result,,typeop,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1,,local,Assembly-CSharp-firstpass,2
+Asset loading and web requests,UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1,WaitForCompletion(),call,Assembly-CSharp-firstpass,2
+Asset loading and web requests,UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1,get_Result(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle`1,get_Status(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation,,local,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.ResourceManagement.ResourceLocations.IResourceLocation,,typearg,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.Resources,Load(String),call,Assembly-CSharp,22
+Asset loading and web requests,UnityEngine.Resources,UnloadAsset(Object),call,Assembly-CSharp,6
+Asset loading and web requests,UnityEngine.Resources,"Load(String,Type)",call,Assembly-CSharp,3
+Asset loading and web requests,UnityEngine.Resources,FindObjectsOfTypeAll(Type),call,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.Resources,Load(String),call,Assembly-CSharp-firstpass,2
+Asset loading and web requests,UnityEngine.Resources,UnloadUnusedAssets(),call,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.TextAsset,,typeop,Assembly-CSharp,4
+Asset loading and web requests,UnityEngine.TextAsset,get_text(),call,Assembly-CSharp,4
+Asset loading and web requests,UnityEngine.TextAsset,,local,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.TextAsset,,local,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.TextAsset,,typeop,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.TextAsset,get_text(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.WWW,,fieldtype,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.WWW,.ctor(String),call,Assembly-CSharp,2
+Asset loading and web requests,UnityEngine.WWW,get_assetBundle(),call,Assembly-CSharp-firstpass,2
+Asset loading and web requests,UnityEngine.WWW,,fieldtype,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.WWW,,local,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.WWW,,signature,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.WWW,.ctor(String),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.WWW,Dispose(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.WWW,GetAudioClip(),call,Assembly-CSharp,1
+Asset loading and web requests,UnityEngine.WWW,GetAudioClip(Boolean),call,Assembly-CSharp,1
+Asset loading and web requests,UnityEngine.WWW,"GetAudioClip(Boolean,Boolean,AudioType)",call,Assembly-CSharp,1
+Asset loading and web requests,UnityEngine.WWW,get_error(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.WWW,get_isDone(),call,Assembly-CSharp-firstpass,1
+Asset loading and web requests,UnityEngine.WWW,get_url(),call,Assembly-CSharp-firstpass,1
+Audio,UnityEngine.AudioClip,get_length(),call,Assembly-CSharp,16
+Audio,UnityEngine.AudioClip,,local,Assembly-CSharp,14
+Audio,UnityEngine.AudioClip,get_loadState(),call,Assembly-CSharp,12
+Audio,UnityEngine.AudioClip,,typearg,Assembly-CSharp,11
+Audio,UnityEngine.AudioClip,,typeop,Assembly-CSharp,11
+Audio,UnityEngine.AudioClip,,fieldtype,Assembly-CSharp,9
+Audio,UnityEngine.AudioClip,,signature,Assembly-CSharp,4
+Audio,UnityEngine.AudioClip,LoadAudioData(),call,Assembly-CSharp,3
+Audio,UnityEngine.AudioClip,"GetData(Single[],Int32)",call,Assembly-CSharp,1
+Audio,UnityEngine.AudioClip,get_frequency(),call,Assembly-CSharp,1
+Audio,UnityEngine.AudioClip,get_loadType(),call,Assembly-CSharp,1
+Audio,UnityEngine.AudioClip,get_samples(),call,Assembly-CSharp,1
+Audio,UnityEngine.AudioListener,set_volume(Single),call,Assembly-CSharp,6
+Audio,UnityEngine.AudioListener,,typearg,Assembly-CSharp,1
+Audio,UnityEngine.AudioListener,get_pause(),call,Assembly-CSharp,1
+Audio,UnityEngine.AudioListener,get_volume(),call,Assembly-CSharp,1
+Audio,UnityEngine.AudioListener,set_pause(Boolean),call,Assembly-CSharp,1
+Audio,UnityEngine.AudioLowPassFilter,,typearg,Assembly-CSharp,8
+Audio,UnityEngine.AudioLowPassFilter,set_cutoffFrequency(Single),call,Assembly-CSharp,2
+Audio,UnityEngine.AudioLowPassFilter,,fieldtype,Assembly-CSharp,1
+Audio,UnityEngine.AudioSource,get_clip(),call,Assembly-CSharp,47
+Audio,UnityEngine.AudioSource,set_clip(AudioClip),call,Assembly-CSharp,21
+Audio,UnityEngine.AudioSource,get_isPlaying(),call,Assembly-CSharp,16
+Audio,UnityEngine.AudioSource,get_time(),call,Assembly-CSharp,13
+Audio,UnityEngine.AudioSource,set_time(Single),call,Assembly-CSharp,13
+Audio,UnityEngine.AudioSource,set_volume(Single),call,Assembly-CSharp,11
+Audio,UnityEngine.AudioSource,Play(),call,Assembly-CSharp,10
+Audio,UnityEngine.AudioSource,set_loop(Boolean),call,Assembly-CSharp,8
+Audio,UnityEngine.AudioSource,,fieldtype,Assembly-CSharp,7
+Audio,UnityEngine.AudioSource,set_panStereo(Single),call,Assembly-CSharp,7
+Audio,UnityEngine.AudioSource,,typearg,Assembly-CSharp,6
+Audio,UnityEngine.AudioSource,Stop(),call,Assembly-CSharp,6
+Audio,UnityEngine.AudioSource,set_pitch(Single),call,Assembly-CSharp,6
+Audio,UnityEngine.AudioSource,get_timeSamples(),call,Assembly-CSharp,5
+Audio,UnityEngine.AudioSource,,local,Assembly-CSharp,4
+Audio,UnityEngine.AudioSource,"GetSpectrumData(Single[],Int32,FFTWindow)",call,Assembly-CSharp,3
+Audio,UnityEngine.AudioSource,set_spatialBlend(Single),call,Assembly-CSharp,3
+Audio,UnityEngine.AudioSource,get_volume(),call,Assembly-CSharp,2
+Audio,UnityEngine.AudioSource,set_timeSamples(Int32),call,Assembly-CSharp,2
+Audio,UnityEngine.AudioSource,"PlayOneShot(AudioClip,Single)",call,Assembly-CSharp,1
+Audio,UnityEngine.AudioSource,get_pitch(),call,Assembly-CSharp,1
+Audio,UnityEngine.AudioSource,set_playOnAwake(Boolean),call,Assembly-CSharp,1
+Audio,UnityEngine.AudioType,,signature,Assembly-CSharp,1
+Audio,UnityEngine.FFTWindow,,signature,Assembly-CSharp,1
+Audio,UnityEngine.Networking.DownloadHandlerAudioClip,GetContent(UnityWebRequest),call,Assembly-CSharp,1
+Audio,UnityEngine.Networking.UnityWebRequestMultimedia,"GetAudioClip(String,AudioType)",call,Assembly-CSharp,1
+"Diagnostics, attributes and other",AOT.MonoPInvokeCallbackAttribute,,attribute,Assembly-CSharp,1
+"Diagnostics, attributes and other",Unity.Burst.CompilerServices.Hint,Likely(Boolean),call,Assembly-CSharp,3
+"Diagnostics, attributes and other",Unity.Collections.NativeArray`1,get_Item(Int32),call,Assembly-CSharp,2
+"Diagnostics, attributes and other",Unity.Collections.NativeArray`1,,local,Assembly-CSharp,1
+"Diagnostics, attributes and other",Unity.Collections.NativeArray`1,get_Length(),call,Assembly-CSharp,1
+"Diagnostics, attributes and other",Unity.Collections.ReadOnlyAttribute,,attribute,Assembly-CSharp,1
+"Diagnostics, attributes and other",Unity.Jobs.JobHandle,,fieldtype,Assembly-CSharp,1
+"Diagnostics, attributes and other",Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderDescription,,local,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderDescription,get_Category(),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderDescription,get_Name(),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderDescription,get_UnitType(),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle,,local,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle,,typeop,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle,GetAvailable(List`1),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle,GetDescription(ProfilerRecorderHandle),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerCategory,,typeop,Assembly-CSharp-firstpass,2
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerCategory,,fieldtype,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerCategory,op_Implicit(ProfilerCategory),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerMarkerDataUnit,,fieldtype,Assembly-CSharp-firstpass,2
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerMarkerDataUnit,,typeop,Assembly-CSharp-firstpass,2
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerMarkerDataUnit,,local,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerRecorder,,fieldtype,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerRecorder,Dispose(),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerRecorder,"StartNew(ProfilerCategory,String,Int32,ProfilerRecorderOptions)",call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",Unity.Profiling.ProfilerRecorder,get_LastValue(),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.CreateAssetMenuAttribute,,attribute,Assembly-CSharp-firstpass,9
+"Diagnostics, attributes and other",UnityEngine.Debug,Log(Object),call,Assembly-CSharp-firstpass,30
+"Diagnostics, attributes and other",UnityEngine.Debug,Log(Object),call,Assembly-CSharp,19
+"Diagnostics, attributes and other",UnityEngine.Debug,"LogWarning(Object,Object)",call,Assembly-CSharp,10
+"Diagnostics, attributes and other",UnityEngine.Debug,Log(Object),call,GoKit,9
+"Diagnostics, attributes and other",UnityEngine.Debug,LogWarning(Object),call,Assembly-CSharp-firstpass,7
+"Diagnostics, attributes and other",UnityEngine.Debug,LogError(Object),call,Assembly-CSharp-firstpass,3
+"Diagnostics, attributes and other",UnityEngine.Debug,LogWarning(Object),call,GoKit,3
+"Diagnostics, attributes and other",UnityEngine.Debug,"Log(Object,Object)",call,Assembly-CSharp-firstpass,2
+"Diagnostics, attributes and other",UnityEngine.Debug,LogError(Object),call,GoKit,2
+"Diagnostics, attributes and other",UnityEngine.Debug,LogException(Exception),call,Assembly-CSharp,2
+"Diagnostics, attributes and other",UnityEngine.Debug,LogWarning(Object),call,Assembly-CSharp,2
+"Diagnostics, attributes and other",UnityEngine.Debug,"LogError(Object,Object)",call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.Debug,"LogWarning(Object,Object)",call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.DisallowMultipleComponent,,attribute,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.DisallowMultipleComponent,,attribute,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.FrameTiming,,typeop,Assembly-CSharp-firstpass,3
+"Diagnostics, attributes and other",UnityEngine.FrameTiming,,fieldtype,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.FrameTiming,cpuFrameTime,field,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.FrameTiming,gpuFrameTime,field,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.FrameTimingManager,CaptureFrameTimings(),call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.FrameTimingManager,"GetLatestTimings(UInt32,FrameTiming[])",call,Assembly-CSharp-firstpass,1
+"Diagnostics, attributes and other",UnityEngine.Gizmos,"DrawLine(Vector3,Vector3)",call,GoKit,7
+"Diagnostics, attributes and other",UnityEngine.Gizmos,set_color(Color),call,GoKit,7
+"Diagnostics, attributes and other",UnityEngine.Gizmos,get_color(),call,GoKit,3
+"Diagnostics, attributes and other",UnityEngine.HeaderAttribute,,attribute,Assembly-CSharp-firstpass,11
+"Diagnostics, attributes and other",UnityEngine.HideInInspector,,attribute,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.LogType,,signature,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.ParticleSystem,,fieldtype,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.ParticleSystem,,signature,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.ParticleSystem,,typearg,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.ParticleSystem,IsAlive(),call,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.PropertyAttribute,.ctor(),call,Assembly-CSharp,3
+"Diagnostics, attributes and other",UnityEngine.PropertyAttribute,,base,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.RuntimeInitializeOnLoadMethodAttribute,,attribute,Assembly-CSharp,1
+"Diagnostics, attributes and other",UnityEngine.Scripting.PreserveAttribute,,attribute,Assembly-CSharp,3
+"Diagnostics, attributes and other",UnityEngine.SerializeField,,attribute,Assembly-CSharp-firstpass,66
+"Diagnostics, attributes and other",UnityEngine.SerializeField,,attribute,Assembly-CSharp,39
+"Diagnostics, attributes and other",UnityEngine.TooltipAttribute,,attribute,Assembly-CSharp,6
+"Diagnostics, attributes and other",UnityEngine.TooltipAttribute,,attribute,Assembly-CSharp-firstpass,2
+Input,UnityEngine.Cursor,set_visible(Boolean),call,Assembly-CSharp,8
+Input,UnityEngine.GUIUtility,,typeop,Assembly-CSharp,1
+Input,UnityEngine.GUIUtility,get_systemCopyBuffer(),call,Assembly-CSharp,1
+Input,UnityEngine.GUIUtility,set_systemCopyBuffer(String),call,Assembly-CSharp,1
+Input,UnityEngine.Input,GetKey(String),call,Assembly-CSharp,129
+Input,UnityEngine.Input,GetKey(KeyCode),call,Assembly-CSharp,90
+Input,UnityEngine.Input,GetMouseButton(Int32),call,Assembly-CSharp,75
+Input,UnityEngine.Input,get_mousePosition(),call,Assembly-CSharp,23
+Input,UnityEngine.Input,GetKeyDown(String),call,Assembly-CSharp,12
+Input,UnityEngine.Input,get_anyKey(),call,Assembly-CSharp,6
+Input,UnityEngine.Input,GetKeyDown(KeyCode),call,Assembly-CSharp,5
+Input,UnityEngine.Input,GetAxis(String),call,Assembly-CSharp,3
+Input,UnityEngine.Input,get_touchCount(),call,Assembly-CSharp,2
+Input,UnityEngine.Input,GetMouseButtonDown(Int32),call,Assembly-CSharp,1
+Input,UnityEngine.Input,GetMouseButtonUp(Int32),call,Assembly-CSharp,1
+Input,UnityEngine.Input,GetTouch(Int32),call,Assembly-CSharp,1
+Input,UnityEngine.Input,get_inputString(),call,Assembly-CSharp,1
+Input,UnityEngine.Input,set_multiTouchEnabled(Boolean),call,Assembly-CSharp,1
+Input,UnityEngine.KeyCode,,signature,Assembly-CSharp,13
+Input,UnityEngine.KeyCode,,typeop,Assembly-CSharp,10
+Input,UnityEngine.KeyCode,,local,Assembly-CSharp,4
+Input,UnityEngine.Touch,get_deltaPosition(),call,Assembly-CSharp,2
+Input,UnityEngine.Touch,get_position(),call,Assembly-CSharp,2
+Input,UnityEngine.Touch,,local,Assembly-CSharp,1
+Input,UnityEngine.Touch,,signature,Assembly-CSharp,1
+Input,UnityEngine.Touch,get_deltaTime(),call,Assembly-CSharp,1
+Input,UnityEngine.Touch,get_fingerId(),call,Assembly-CSharp,1
+Input,UnityEngine.Touch,get_phase(),call,Assembly-CSharp,1
+Input,UnityEngine.Touch,get_tapCount(),call,Assembly-CSharp,1
+Input,UnityEngine.TouchPhase,,fieldtype,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float2,"op_Multiply(float2,Single)",call,Assembly-CSharp,244
+Math and value types,Unity.Mathematics.float2,"op_Subtraction(float2,float2)",call,Assembly-CSharp,145
+Math and value types,Unity.Mathematics.float2,op_Implicit(float2),call,Assembly-CSharp,138
+Math and value types,Unity.Mathematics.float2,,arrayop,Assembly-CSharp,116
+Math and value types,Unity.Mathematics.float2,"op_Addition(float2,float2)",call,Assembly-CSharp,113
+Math and value types,Unity.Mathematics.float2,y,field,Assembly-CSharp,85
+Math and value types,Unity.Mathematics.float2,,local,Assembly-CSharp,84
+Math and value types,Unity.Mathematics.float2,x,field,Assembly-CSharp,84
+Math and value types,Unity.Mathematics.float2,".ctor(Single,Single)",call,Assembly-CSharp,80
+Math and value types,Unity.Mathematics.float2,,typeop,Assembly-CSharp,71
+Math and value types,Unity.Mathematics.float2,,signature,Assembly-CSharp,53
+Math and value types,Unity.Mathematics.float2,op_Implicit(Vector2),call,Assembly-CSharp,52
+Math and value types,Unity.Mathematics.float2,op_UnaryNegation(float2),call,Assembly-CSharp,18
+Math and value types,Unity.Mathematics.float2,"op_Division(float2,Single)",call,Assembly-CSharp,14
+Math and value types,Unity.Mathematics.float2,,fieldtype,Assembly-CSharp,13
+Math and value types,Unity.Mathematics.float2,,signature,Assembly-CSharp-firstpass,13
+Math and value types,Unity.Mathematics.float2,x,field,Assembly-CSharp-firstpass,10
+Math and value types,Unity.Mathematics.float2,y,field,Assembly-CSharp-firstpass,10
+Math and value types,Unity.Mathematics.float2,get_Item(Int32),call,Assembly-CSharp,8
+Math and value types,Unity.Mathematics.float2,".ctor(Single,Single)",call,Assembly-CSharp-firstpass,3
+Math and value types,Unity.Mathematics.float2,Equals(float2),call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.float2,"op_Division(float2,Single)",call,Assembly-CSharp-firstpass,1
+Math and value types,Unity.Mathematics.float2,zero,field,Assembly-CSharp-firstpass,1
+Math and value types,Unity.Mathematics.float3,,signature,Assembly-CSharp,18
+Math and value types,Unity.Mathematics.float3,,local,Assembly-CSharp,15
+Math and value types,Unity.Mathematics.float3,z,field,Assembly-CSharp,15
+Math and value types,Unity.Mathematics.float3,x,field,Assembly-CSharp,14
+Math and value types,Unity.Mathematics.float3,y,field,Assembly-CSharp,12
+Math and value types,Unity.Mathematics.float3,".ctor(Single,Single,Single)",call,Assembly-CSharp,8
+Math and value types,Unity.Mathematics.float3,"op_Multiply(float3,Single)",call,Assembly-CSharp,6
+Math and value types,Unity.Mathematics.float3,"op_Subtraction(float3,float3)",call,Assembly-CSharp,5
+Math and value types,Unity.Mathematics.float3,".ctor(float2,Single)",call,Assembly-CSharp,4
+Math and value types,Unity.Mathematics.float3,"op_Multiply(Single,float3)",call,Assembly-CSharp,4
+Math and value types,Unity.Mathematics.float3,"op_Addition(float3,Single)",call,Assembly-CSharp,3
+Math and value types,Unity.Mathematics.float3,"op_Addition(float3,float3)",call,Assembly-CSharp,3
+Math and value types,Unity.Mathematics.float3,get_yyyy(),call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.float3,,signature,Assembly-CSharp-firstpass,1
+Math and value types,Unity.Mathematics.float3,".ctor(Single,Single,Single)",call,Assembly-CSharp-firstpass,1
+Math and value types,Unity.Mathematics.float3,get_yzx(),call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float3,get_zxy(),call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float3,"op_Division(float3,Single)",call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float3,"op_Multiply(float3,float3)",call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float3,"op_Subtraction(Single,float3)",call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float3,"op_Subtraction(float3,Single)",call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float4,,signature,Assembly-CSharp,18
+Math and value types,Unity.Mathematics.float4,,local,Assembly-CSharp,16
+Math and value types,Unity.Mathematics.float4,".ctor(Single,Single,Single,Single)",call,Assembly-CSharp,13
+Math and value types,Unity.Mathematics.float4,w,field,Assembly-CSharp,11
+Math and value types,Unity.Mathematics.float4,x,field,Assembly-CSharp,11
+Math and value types,Unity.Mathematics.float4,y,field,Assembly-CSharp,11
+Math and value types,Unity.Mathematics.float4,z,field,Assembly-CSharp,11
+Math and value types,Unity.Mathematics.float4,"op_Multiply(float4,Single)",call,Assembly-CSharp,9
+Math and value types,Unity.Mathematics.float4,"op_Addition(float4,float4)",call,Assembly-CSharp,6
+Math and value types,Unity.Mathematics.float4,"op_Addition(float4,Single)",call,Assembly-CSharp,5
+Math and value types,Unity.Mathematics.float4,"op_Multiply(float4,float4)",call,Assembly-CSharp,5
+Math and value types,Unity.Mathematics.float4,get_xy(),call,Assembly-CSharp,4
+Math and value types,Unity.Mathematics.float4,get_xzyw(),call,Assembly-CSharp,4
+Math and value types,Unity.Mathematics.float4,get_zw(),call,Assembly-CSharp,4
+Math and value types,Unity.Mathematics.float4,"op_Subtraction(float4,float4)",call,Assembly-CSharp,4
+Math and value types,Unity.Mathematics.float4,".ctor(float2,float2)",call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.float4,"op_Multiply(Single,float4)",call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.float4,"op_Subtraction(Single,float4)",call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.float4,get_wyz(),call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float4,get_xxyy(),call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float4,get_xzx(),call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float4,get_zzww(),call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float4,"op_Addition(Single,float4)",call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float4,"op_Division(float4,Single)",call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float4,op_UnaryNegation(float4),call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.float4,zero,field,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.int2,,typeop,Assembly-CSharp,14
+Math and value types,Unity.Mathematics.int2,".ctor(Int32,Int32)",call,Assembly-CSharp,9
+Math and value types,Unity.Mathematics.int2,x,field,Assembly-CSharp,9
+Math and value types,Unity.Mathematics.int2,y,field,Assembly-CSharp,9
+Math and value types,Unity.Mathematics.int2,,signature,Assembly-CSharp,3
+Math and value types,Unity.Mathematics.int2,,fieldtype,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.int2,,local,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.int2,"op_Addition(int2,int2)",call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.math,"lerp(float2,float2,Single)",call,Assembly-CSharp,45
+Math and value types,Unity.Mathematics.math,"distance(float2,float2)",call,Assembly-CSharp,26
+Math and value types,Unity.Mathematics.math,"lerp(Single,Single,Single)",call,Assembly-CSharp,11
+Math and value types,Unity.Mathematics.math,"pow(Single,Single)",call,Assembly-CSharp,6
+Math and value types,Unity.Mathematics.math,"dot(float2,float2)",call,Assembly-CSharp,5
+Math and value types,Unity.Mathematics.math,sign(Single),call,Assembly-CSharp,4
+Math and value types,Unity.Mathematics.math,abs(Single),call,Assembly-CSharp,3
+Math and value types,Unity.Mathematics.math,cos(Single),call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.math,sin(Single),call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.math,sqrt(Single),call,Assembly-CSharp,2
+Math and value types,Unity.Mathematics.math,"atan2(Single,Single)",call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.math,"clamp(Single,Single,Single)",call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.math,radians(Single),call,Assembly-CSharp,1
+Math and value types,Unity.Mathematics.math,sqrt(Single),call,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Bounds,".ctor(Vector3,Vector3)",call,Assembly-CSharp,3
+Math and value types,UnityEngine.Color,".ctor(Single,Single,Single)",call,Assembly-CSharp,1890
+Math and value types,UnityEngine.Color,"Lerp(Color,Color,Single)",call,Assembly-CSharp,1284
+Math and value types,UnityEngine.Color,,typeop,Assembly-CSharp,827
+Math and value types,UnityEngine.Color,,fieldtype,Assembly-CSharp,577
+Math and value types,UnityEngine.Color,,signature,Assembly-CSharp,558
+Math and value types,UnityEngine.Color,,local,Assembly-CSharp,542
+Math and value types,UnityEngine.Color,get_white(),call,Assembly-CSharp,255
+Math and value types,UnityEngine.Color,".ctor(Single,Single,Single,Single)",call,Assembly-CSharp,206
+Math and value types,UnityEngine.Color,r,field,Assembly-CSharp,188
+Math and value types,UnityEngine.Color,g,field,Assembly-CSharp,174
+Math and value types,UnityEngine.Color,b,field,Assembly-CSharp,171
+Math and value types,UnityEngine.Color,a,field,Assembly-CSharp,134
+Math and value types,UnityEngine.Color,get_black(),call,Assembly-CSharp,116
+Math and value types,UnityEngine.Color,get_red(),call,Assembly-CSharp,76
+Math and value types,UnityEngine.Color,"op_Multiply(Color,Single)",call,Assembly-CSharp,50
+Math and value types,UnityEngine.Color,get_blue(),call,Assembly-CSharp,31
+Math and value types,UnityEngine.Color,get_green(),call,Assembly-CSharp,28
+Math and value types,UnityEngine.Color,op_Implicit(Color),call,Assembly-CSharp,27
+Math and value types,UnityEngine.Color,"op_Addition(Color,Color)",call,Assembly-CSharp,25
+Math and value types,UnityEngine.Color,get_yellow(),call,Assembly-CSharp,19
+Math and value types,UnityEngine.Color,"op_Inequality(Color,Color)",call,Assembly-CSharp,17
+Math and value types,UnityEngine.Color,"op_Equality(Color,Color)",call,Assembly-CSharp,14
+Math and value types,UnityEngine.Color,get_clear(),call,Assembly-CSharp,13
+Math and value types,UnityEngine.Color,get_gray(),call,Assembly-CSharp,13
+Math and value types,UnityEngine.Color,,typearg,Assembly-CSharp,11
+Math and value types,UnityEngine.Color,get_cyan(),call,Assembly-CSharp,11
+Math and value types,UnityEngine.Color,"op_Division(Color,Single)",call,Assembly-CSharp,11
+Math and value types,UnityEngine.Color,,signature,GoKit,10
+Math and value types,UnityEngine.Color,get_magenta(),call,Assembly-CSharp,10
+Math and value types,UnityEngine.Color,,fieldtype,GoKit,6
+Math and value types,UnityEngine.Color,,local,GoKit,6
+Math and value types,UnityEngine.Color,get_grayscale(),call,Assembly-CSharp,6
+Math and value types,UnityEngine.Color,"HSVToRGB(Single,Single,Single)",call,Assembly-CSharp,4
+Math and value types,UnityEngine.Color,"RGBToHSV(Color,Single&,Single&,Single&)",call,Assembly-CSharp,4
+Math and value types,UnityEngine.Color,"op_Subtraction(Color,Color)",call,Assembly-CSharp,4
+Math and value types,UnityEngine.Color,get_grey(),call,Assembly-CSharp,3
+Math and value types,UnityEngine.Color,,typearg,GoKit,2
+Math and value types,UnityEngine.Color,".ctor(Single,Single,Single,Single)",call,GoKit,2
+Math and value types,UnityEngine.Color,a,field,GoKit,2
+Math and value types,UnityEngine.Color,b,field,GoKit,2
+Math and value types,UnityEngine.Color,g,field,GoKit,2
+Math and value types,UnityEngine.Color,get_Item(Int32),call,Assembly-CSharp,2
+Math and value types,UnityEngine.Color,get_red(),call,GoKit,2
+Math and value types,UnityEngine.Color,"op_Multiply(Color,Color)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Color,r,field,GoKit,2
+Math and value types,UnityEngine.Color,"set_Item(Int32,Single)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Color,get_magenta(),call,GoKit,1
+Math and value types,UnityEngine.Color,get_maxColorComponent(),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Color,"op_Subtraction(Color,Color)",call,GoKit,1
+Math and value types,UnityEngine.Color32,,typeop,Assembly-CSharp,19
+Math and value types,UnityEngine.Color32,,local,Assembly-CSharp,11
+Math and value types,UnityEngine.Color32,op_Implicit(Color),call,Assembly-CSharp,8
+Math and value types,UnityEngine.Color32,,typearg,Assembly-CSharp,5
+Math and value types,UnityEngine.Color32,g,field,Assembly-CSharp,5
+Math and value types,UnityEngine.Color32,,fieldtype,Assembly-CSharp,4
+Math and value types,UnityEngine.Color32,a,field,Assembly-CSharp,4
+Math and value types,UnityEngine.Color32,b,field,Assembly-CSharp,4
+Math and value types,UnityEngine.Color32,r,field,Assembly-CSharp,4
+Math and value types,UnityEngine.Color32,".ctor(Byte,Byte,Byte,Byte)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Color32,get_Item(Int32),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Color32,"set_Item(Int32,Byte)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Mathf,"Lerp(Single,Single,Single)",call,Assembly-CSharp,6243
+Math and value types,UnityEngine.Mathf,"InverseLerp(Single,Single,Single)",call,Assembly-CSharp,2440
+Math and value types,UnityEngine.Mathf,"Pow(Single,Single)",call,Assembly-CSharp,2093
+Math and value types,UnityEngine.Mathf,"Max(Single,Single)",call,Assembly-CSharp,1260
+Math and value types,UnityEngine.Mathf,Abs(Single),call,Assembly-CSharp,1161
+Math and value types,UnityEngine.Mathf,Sin(Single),call,Assembly-CSharp,971
+Math and value types,UnityEngine.Mathf,"Min(Single,Single)",call,Assembly-CSharp,746
+Math and value types,UnityEngine.Mathf,"Clamp(Single,Single,Single)",call,Assembly-CSharp,668
+Math and value types,UnityEngine.Mathf,Sign(Single),call,Assembly-CSharp,354
+Math and value types,UnityEngine.Mathf,Clamp01(Single),call,Assembly-CSharp,247
+Math and value types,UnityEngine.Mathf,FloorToInt(Single),call,Assembly-CSharp,220
+Math and value types,UnityEngine.Mathf,Cos(Single),call,Assembly-CSharp,194
+Math and value types,UnityEngine.Mathf,"Max(Int32,Int32)",call,Assembly-CSharp,181
+Math and value types,UnityEngine.Mathf,RoundToInt(Single),call,Assembly-CSharp,151
+Math and value types,UnityEngine.Mathf,Floor(Single),call,Assembly-CSharp,130
+Math and value types,UnityEngine.Mathf,"Min(Int32,Int32)",call,Assembly-CSharp,124
+Math and value types,UnityEngine.Mathf,"Clamp(Int32,Int32,Int32)",call,Assembly-CSharp,100
+Math and value types,UnityEngine.Mathf,Sqrt(Single),call,Assembly-CSharp,81
+Math and value types,UnityEngine.Mathf,Abs(Int32),call,Assembly-CSharp,62
+Math and value types,UnityEngine.Mathf,"LerpAngle(Single,Single,Single)",call,Assembly-CSharp,49
+Math and value types,UnityEngine.Mathf,CeilToInt(Single),call,Assembly-CSharp,46
+Math and value types,UnityEngine.Mathf,"PerlinNoise(Single,Single)",call,Assembly-CSharp,33
+Math and value types,UnityEngine.Mathf,"Approximately(Single,Single)",call,Assembly-CSharp,25
+Math and value types,UnityEngine.Mathf,"PingPong(Single,Single)",call,Assembly-CSharp,23
+Math and value types,UnityEngine.Mathf,"DeltaAngle(Single,Single)",call,Assembly-CSharp,22
+Math and value types,UnityEngine.Mathf,Round(Single),call,Assembly-CSharp,22
+Math and value types,UnityEngine.Mathf,"Atan2(Single,Single)",call,Assembly-CSharp,21
+Math and value types,UnityEngine.Mathf,Ceil(Single),call,Assembly-CSharp,20
+Math and value types,UnityEngine.Mathf,"MoveTowards(Single,Single,Single)",call,Assembly-CSharp,18
+Math and value types,UnityEngine.Mathf,"SmoothStep(Single,Single,Single)",call,Assembly-CSharp,17
+Math and value types,UnityEngine.Mathf,"LerpUnclamped(Single,Single,Single)",call,Assembly-CSharp,10
+Math and value types,UnityEngine.Mathf,Max(Single[]),call,Assembly-CSharp,10
+Math and value types,UnityEngine.Mathf,Min(Single[]),call,Assembly-CSharp,9
+Math and value types,UnityEngine.Mathf,Log(Single),call,Assembly-CSharp,6
+Math and value types,UnityEngine.Mathf,Epsilon,field,Assembly-CSharp,4
+Math and value types,UnityEngine.Mathf,"Repeat(Single,Single)",call,Assembly-CSharp,4
+Math and value types,UnityEngine.Mathf,Sqrt(Single),call,GoKit,4
+Math and value types,UnityEngine.Mathf,Acos(Single),call,Assembly-CSharp,3
+Math and value types,UnityEngine.Mathf,Log10(Single),call,Assembly-CSharp,3
+Math and value types,UnityEngine.Mathf,"Min(Int32,Int32)",call,Assembly-CSharp-firstpass,3
+Math and value types,UnityEngine.Mathf,Asin(Single),call,Assembly-CSharp,2
+Math and value types,UnityEngine.Mathf,"Clamp(Single,Single,Single)",call,GoKit,2
+Math and value types,UnityEngine.Mathf,Floor(Single),call,GoKit,2
+Math and value types,UnityEngine.Mathf,Log(Single),call,GoKit,2
+Math and value types,UnityEngine.Mathf,"Max(Int32,Int32)",call,Assembly-CSharp-firstpass,2
+Math and value types,UnityEngine.Mathf,"MoveTowardsAngle(Single,Single,Single)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Mathf,Clamp01(Single),call,GoKit,1
+Math and value types,UnityEngine.Mathf,FloorToInt(Single),call,GoKit,1
+Math and value types,UnityEngine.Mathf,Max(Int32[]),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Mathf,"Max(Single,Single)",call,GoKit,1
+Math and value types,UnityEngine.Mathf,"Min(Int32,Int32)",call,GoKit,1
+Math and value types,UnityEngine.Mathf,"Pow(Single,Single)",call,GoKit,1
+Math and value types,UnityEngine.Mathf,"SmoothDamp(Single,Single,Single&,Single)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Mathf,"SmoothDamp(Single,Single,Single&,Single,Single,Single)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Quaternion,"op_Multiply(Quaternion,Vector3)",call,Assembly-CSharp,11
+Math and value types,UnityEngine.Quaternion,,local,Assembly-CSharp,9
+Math and value types,UnityEngine.Quaternion,"AngleAxis(Single,Vector3)",call,Assembly-CSharp,7
+Math and value types,UnityEngine.Quaternion,get_eulerAngles(),call,Assembly-CSharp,5
+Math and value types,UnityEngine.Quaternion,y,field,GoKit,5
+Math and value types,UnityEngine.Quaternion,,local,GoKit,4
+Math and value types,UnityEngine.Quaternion,,signature,GoKit,4
+Math and value types,UnityEngine.Quaternion,".ctor(Single,Single,Single,Single)",call,GoKit,4
+Math and value types,UnityEngine.Quaternion,get_eulerAngles(),call,GoKit,4
+Math and value types,UnityEngine.Quaternion,w,field,GoKit,4
+Math and value types,UnityEngine.Quaternion,x,field,GoKit,4
+Math and value types,UnityEngine.Quaternion,,fieldtype,Assembly-CSharp,3
+Math and value types,UnityEngine.Quaternion,,fieldtype,GoKit,3
+Math and value types,UnityEngine.Quaternion,Euler(Vector3),call,Assembly-CSharp,3
+Math and value types,UnityEngine.Quaternion,z,field,GoKit,3
+Math and value types,UnityEngine.Quaternion,Euler(Vector3),call,GoKit,2
+Math and value types,UnityEngine.Quaternion,"Slerp(Quaternion,Quaternion,Single)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Quaternion,"op_Multiply(Quaternion,Quaternion)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Quaternion,"FromToRotation(Vector3,Vector3)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Quaternion,"Lerp(Quaternion,Quaternion,Single)",call,GoKit,1
+Math and value types,UnityEngine.Quaternion,LookRotation(Vector3),call,GoKit,1
+Math and value types,UnityEngine.Quaternion,Normalize(),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Quaternion,"Slerp(Quaternion,Quaternion,Single)",call,GoKit,1
+Math and value types,UnityEngine.Quaternion,get_identity(),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Quaternion,get_identity(),call,GoKit,1
+Math and value types,UnityEngine.Random,get_value(),call,Assembly-CSharp,5588
+Math and value types,UnityEngine.Random,"Range(Int32,Int32)",call,Assembly-CSharp,1697
+Math and value types,UnityEngine.Random,"Range(Single,Single)",call,Assembly-CSharp,599
+Math and value types,UnityEngine.Random,InitState(Int32),call,Assembly-CSharp,185
+Math and value types,UnityEngine.Random,get_state(),call,Assembly-CSharp,172
+Math and value types,UnityEngine.Random,set_state(State),call,Assembly-CSharp,171
+Math and value types,UnityEngine.Random,get_insideUnitCircle(),call,Assembly-CSharp,41
+Math and value types,UnityEngine.Random,get_onUnitSphere(),call,Assembly-CSharp,8
+Math and value types,UnityEngine.Random,"Range(Int32,Int32)",call,Assembly-CSharp-firstpass,3
+Math and value types,UnityEngine.Random,"Range(Single,Single)",call,GoKit,3
+Math and value types,UnityEngine.Random,get_insideUnitSphere(),call,Assembly-CSharp,3
+Math and value types,UnityEngine.Random/State,,local,Assembly-CSharp,115
+Math and value types,UnityEngine.Rect,,local,Assembly-CSharp,96
+Math and value types,UnityEngine.Rect,get_width(),call,Assembly-CSharp,93
+Math and value types,UnityEngine.Rect,get_height(),call,Assembly-CSharp,79
+Math and value types,UnityEngine.Rect,,signature,Assembly-CSharp,54
+Math and value types,UnityEngine.Rect,get_xMin(),call,Assembly-CSharp,51
+Math and value types,UnityEngine.Rect,get_y(),call,Assembly-CSharp,49
+Math and value types,UnityEngine.Rect,get_yMax(),call,Assembly-CSharp,47
+Math and value types,UnityEngine.Rect,get_yMin(),call,Assembly-CSharp,47
+Math and value types,UnityEngine.Rect,get_x(),call,Assembly-CSharp,46
+Math and value types,UnityEngine.Rect,get_xMax(),call,Assembly-CSharp,44
+Math and value types,UnityEngine.Rect,".ctor(Single,Single,Single,Single)",call,Assembly-CSharp,40
+Math and value types,UnityEngine.Rect,,fieldtype,Assembly-CSharp,21
+Math and value types,UnityEngine.Rect,set_y(Single),call,Assembly-CSharp,21
+Math and value types,UnityEngine.Rect,Contains(Vector2),call,Assembly-CSharp,17
+Math and value types,UnityEngine.Rect,set_x(Single),call,Assembly-CSharp,17
+Math and value types,UnityEngine.Rect,,typeop,Assembly-CSharp,15
+Math and value types,UnityEngine.Rect,".ctor(Vector2,Vector2)",call,Assembly-CSharp,13
+Math and value types,UnityEngine.Rect,set_height(Single),call,Assembly-CSharp,12
+Math and value types,UnityEngine.Rect,set_width(Single),call,Assembly-CSharp,12
+Math and value types,UnityEngine.Rect,set_xMin(Single),call,Assembly-CSharp,12
+Math and value types,UnityEngine.Rect,set_yMax(Single),call,Assembly-CSharp,12
+Math and value types,UnityEngine.Rect,set_yMin(Single),call,Assembly-CSharp,12
+Math and value types,UnityEngine.Rect,set_xMax(Single),call,Assembly-CSharp,11
+Math and value types,UnityEngine.Rect,get_center(),call,Assembly-CSharp,6
+Math and value types,UnityEngine.Rect,get_size(),call,Assembly-CSharp,6
+Math and value types,UnityEngine.Rect,Overlaps(Rect),call,Assembly-CSharp,5
+Math and value types,UnityEngine.Rect,"MinMaxRect(Single,Single,Single,Single)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Rect,"NormalizedToPoint(Rect,Vector2)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Rect,get_position(),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Rect,"op_Inequality(Rect,Rect)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Rect,set_center(Vector2),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Rect,set_position(Vector2),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector2,"op_Multiply(Vector2,Single)",call,Assembly-CSharp,8769
+Math and value types,UnityEngine.Vector2,y,field,Assembly-CSharp,8239
+Math and value types,UnityEngine.Vector2,x,field,Assembly-CSharp,8086
+Math and value types,UnityEngine.Vector2,"op_Addition(Vector2,Vector2)",call,Assembly-CSharp,7777
+Math and value types,UnityEngine.Vector2,".ctor(Single,Single)",call,Assembly-CSharp,7604
+Math and value types,UnityEngine.Vector2,,local,Assembly-CSharp,6144
+Math and value types,UnityEngine.Vector2,,typeop,Assembly-CSharp,5369
+Math and value types,UnityEngine.Vector2,"op_Subtraction(Vector2,Vector2)",call,Assembly-CSharp,4583
+Math and value types,UnityEngine.Vector2,,arrayop,Assembly-CSharp,3761
+Math and value types,UnityEngine.Vector2,,signature,Assembly-CSharp,3733
+Math and value types,UnityEngine.Vector2,"Lerp(Vector2,Vector2,Single)",call,Assembly-CSharp,2186
+Math and value types,UnityEngine.Vector2,,fieldtype,Assembly-CSharp,2033
+Math and value types,UnityEngine.Vector2,"Distance(Vector2,Vector2)",call,Assembly-CSharp,1769
+Math and value types,UnityEngine.Vector2,get_normalized(),call,Assembly-CSharp,1070
+Math and value types,UnityEngine.Vector2,"op_Division(Vector2,Single)",call,Assembly-CSharp,779
+Math and value types,UnityEngine.Vector2,op_Implicit(Vector2),call,Assembly-CSharp,744
+Math and value types,UnityEngine.Vector2,get_magnitude(),call,Assembly-CSharp,673
+Math and value types,UnityEngine.Vector2,op_Implicit(Vector3),call,Assembly-CSharp,467
+Math and value types,UnityEngine.Vector2,get_zero(),call,Assembly-CSharp,437
+Math and value types,UnityEngine.Vector2,"ClampMagnitude(Vector2,Single)",call,Assembly-CSharp,253
+Math and value types,UnityEngine.Vector2,"Dot(Vector2,Vector2)",call,Assembly-CSharp,218
+Math and value types,UnityEngine.Vector2,op_UnaryNegation(Vector2),call,Assembly-CSharp,203
+Math and value types,UnityEngine.Vector2,"op_Multiply(Single,Vector2)",call,Assembly-CSharp,183
+Math and value types,UnityEngine.Vector2,get_up(),call,Assembly-CSharp,144
+Math and value types,UnityEngine.Vector2,"op_Inequality(Vector2,Vector2)",call,Assembly-CSharp,109
+Math and value types,UnityEngine.Vector2,"Set(Single,Single)",call,Assembly-CSharp,108
+Math and value types,UnityEngine.Vector2,get_one(),call,Assembly-CSharp,99
+Math and value types,UnityEngine.Vector2,get_right(),call,Assembly-CSharp,74
+Math and value types,UnityEngine.Vector2,get_down(),call,Assembly-CSharp,64
+Math and value types,UnityEngine.Vector2,"op_Equality(Vector2,Vector2)",call,Assembly-CSharp,61
+Math and value types,UnityEngine.Vector2,Normalize(),call,Assembly-CSharp,59
+Math and value types,UnityEngine.Vector2,"op_Multiply(Vector2,Vector2)",call,Assembly-CSharp,45
+Math and value types,UnityEngine.Vector2,get_left(),call,Assembly-CSharp,19
+Math and value types,UnityEngine.Vector2,Perpendicular(Vector2),call,Assembly-CSharp,18
+Math and value types,UnityEngine.Vector2,,typearg,Assembly-CSharp,16
+Math and value types,UnityEngine.Vector2,get_sqrMagnitude(),call,Assembly-CSharp,16
+Math and value types,UnityEngine.Vector2,"SignedAngle(Vector2,Vector2)",call,Assembly-CSharp,14
+Math and value types,UnityEngine.Vector2,get_Item(Int32),call,Assembly-CSharp,12
+Math and value types,UnityEngine.Vector2,"op_Division(Vector2,Vector2)",call,Assembly-CSharp,9
+Math and value types,UnityEngine.Vector2,"Angle(Vector2,Vector2)",call,Assembly-CSharp,8
+Math and value types,UnityEngine.Vector2,"LerpUnclamped(Vector2,Vector2,Single)",call,Assembly-CSharp,8
+Math and value types,UnityEngine.Vector2,"Max(Vector2,Vector2)",call,Assembly-CSharp,7
+Math and value types,UnityEngine.Vector2,"MoveTowards(Vector2,Vector2,Single)",call,Assembly-CSharp,7
+Math and value types,UnityEngine.Vector2,Scale(Vector2),call,Assembly-CSharp,7
+Math and value types,UnityEngine.Vector2,,fieldtype,GoKit,5
+Math and value types,UnityEngine.Vector2,,signature,GoKit,5
+Math and value types,UnityEngine.Vector2,Equals(Vector2),call,Assembly-CSharp,5
+Math and value types,UnityEngine.Vector2,,signature,Assembly-CSharp-firstpass,4
+Math and value types,UnityEngine.Vector2,"set_Item(Int32,Single)",call,Assembly-CSharp,4
+Math and value types,UnityEngine.Vector2,"Min(Vector2,Vector2)",call,Assembly-CSharp,3
+Math and value types,UnityEngine.Vector2,"Reflect(Vector2,Vector2)",call,Assembly-CSharp,3
+Math and value types,UnityEngine.Vector2,SqrMagnitude(Vector2),call,Assembly-CSharp,3
+Math and value types,UnityEngine.Vector2,,local,GoKit,2
+Math and value types,UnityEngine.Vector2,,typearg,GoKit,2
+Math and value types,UnityEngine.Vector2,x,field,GoKit,2
+Math and value types,UnityEngine.Vector2,y,field,GoKit,2
+Math and value types,UnityEngine.Vector2,,arrayop,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Vector2,,typeop,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Vector2,".ctor(Single,Single)",call,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Vector2,".ctor(Single,Single)",call,GoKit,1
+Math and value types,UnityEngine.Vector2,"Scale(Vector2,Vector2)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector2,"op_Subtraction(Vector2,Vector2)",call,GoKit,1
+Math and value types,UnityEngine.Vector2,x,field,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Vector2,y,field,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Vector2Int,op_Implicit(Vector2Int),call,Assembly-CSharp,3
+Math and value types,UnityEngine.Vector2Int,,fieldtype,Assembly-CSharp,2
+Math and value types,UnityEngine.Vector2Int,,local,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector2Int,".ctor(Int32,Int32)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector2Int,get_x(),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector2Int,get_y(),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector2Int,set_x(Int32),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector2Int,set_y(Int32),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector3,"Slerp(Vector3,Vector3,Single)",call,Assembly-CSharp,303
+Math and value types,UnityEngine.Vector3,,typeop,Assembly-CSharp,291
+Math and value types,UnityEngine.Vector3,z,field,Assembly-CSharp,227
+Math and value types,UnityEngine.Vector3,x,field,Assembly-CSharp,208
+Math and value types,UnityEngine.Vector3,,local,Assembly-CSharp,197
+Math and value types,UnityEngine.Vector3,y,field,Assembly-CSharp,191
+Math and value types,UnityEngine.Vector3,".ctor(Single,Single,Single)",call,Assembly-CSharp,162
+Math and value types,UnityEngine.Vector3,"op_Multiply(Vector3,Single)",call,Assembly-CSharp,116
+Math and value types,UnityEngine.Vector3,,signature,Assembly-CSharp,99
+Math and value types,UnityEngine.Vector3,,fieldtype,Assembly-CSharp,88
+Math and value types,UnityEngine.Vector3,,signature,GoKit,59
+Math and value types,UnityEngine.Vector3,"op_Addition(Vector3,Vector3)",call,Assembly-CSharp,52
+Math and value types,UnityEngine.Vector3,"Lerp(Vector3,Vector3,Single)",call,Assembly-CSharp,41
+Math and value types,UnityEngine.Vector3,get_Item(Int32),call,Assembly-CSharp,35
+Math and value types,UnityEngine.Vector3,,local,GoKit,28
+Math and value types,UnityEngine.Vector3,get_normalized(),call,Assembly-CSharp,28
+Math and value types,UnityEngine.Vector3,"op_Subtraction(Vector3,Vector3)",call,Assembly-CSharp,26
+Math and value types,UnityEngine.Vector3,,typearg,Assembly-CSharp,23
+Math and value types,UnityEngine.Vector3,,typeop,GoKit,22
+Math and value types,UnityEngine.Vector3,"op_Addition(Vector3,Vector3)",call,GoKit,21
+Math and value types,UnityEngine.Vector3,,fieldtype,GoKit,20
+Math and value types,UnityEngine.Vector3,"op_Multiply(Single,Vector3)",call,GoKit,15
+Math and value types,UnityEngine.Vector3,"Distance(Vector3,Vector3)",call,Assembly-CSharp,14
+Math and value types,UnityEngine.Vector3,get_back(),call,Assembly-CSharp,14
+Math and value types,UnityEngine.Vector3,get_one(),call,Assembly-CSharp,14
+Math and value types,UnityEngine.Vector3,get_zero(),call,Assembly-CSharp,12
+Math and value types,UnityEngine.Vector3,"Set(Single,Single,Single)",call,Assembly-CSharp,11
+Math and value types,UnityEngine.Vector3,y,field,GoKit,11
+Math and value types,UnityEngine.Vector3,get_down(),call,Assembly-CSharp,10
+Math and value types,UnityEngine.Vector3,get_up(),call,Assembly-CSharp,10
+Math and value types,UnityEngine.Vector3,x,field,GoKit,10
+Math and value types,UnityEngine.Vector3,"op_Division(Vector3,Single)",call,Assembly-CSharp,9
+Math and value types,UnityEngine.Vector3,"op_Subtraction(Vector3,Vector3)",call,GoKit,9
+Math and value types,UnityEngine.Vector3,z,field,GoKit,9
+Math and value types,UnityEngine.Vector3,,typearg,GoKit,8
+Math and value types,UnityEngine.Vector3,".ctor(Single,Single,Single)",call,GoKit,8
+Math and value types,UnityEngine.Vector3,"Distance(Vector3,Vector3)",call,GoKit,6
+Math and value types,UnityEngine.Vector3,get_magnitude(),call,Assembly-CSharp,5
+Math and value types,UnityEngine.Vector3,"op_Multiply(Single,Vector3)",call,Assembly-CSharp,5
+Math and value types,UnityEngine.Vector3,"op_Multiply(Vector3,Single)",call,GoKit,5
+Math and value types,UnityEngine.Vector3,op_UnaryNegation(Vector3),call,Assembly-CSharp,5
+Math and value types,UnityEngine.Vector3,,local,Assembly-CSharp-firstpass,4
+Math and value types,UnityEngine.Vector3,".ctor(Single,Single,Single)",call,Assembly-CSharp-firstpass,4
+Math and value types,UnityEngine.Vector3,"Cross(Vector3,Vector3)",call,Assembly-CSharp,4
+Math and value types,UnityEngine.Vector3,"Dot(Vector3,Vector3)",call,Assembly-CSharp,4
+Math and value types,UnityEngine.Vector3,"RotateTowards(Vector3,Vector3,Single,Single)",call,Assembly-CSharp,4
+Math and value types,UnityEngine.Vector3,get_right(),call,Assembly-CSharp,4
+Math and value types,UnityEngine.Vector3,,arrayop,Assembly-CSharp,3
+Math and value types,UnityEngine.Vector3,"Dot(Vector3,Vector3)",call,GoKit,3
+Math and value types,UnityEngine.Vector3,"Lerp(Vector3,Vector3,Single)",call,GoKit,3
+Math and value types,UnityEngine.Vector3,get_zero(),call,GoKit,3
+Math and value types,UnityEngine.Vector3,"op_Inequality(Vector3,Vector3)",call,GoKit,3
+Math and value types,UnityEngine.Vector3,"set_Item(Int32,Single)",call,Assembly-CSharp,3
+Math and value types,UnityEngine.Vector3,,signature,Assembly-CSharp-firstpass,2
+Math and value types,UnityEngine.Vector3,".ctor(Single,Single)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Vector3,"LerpUnclamped(Vector3,Vector3,Single)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Vector3,Normalize(),call,Assembly-CSharp,2
+Math and value types,UnityEngine.Vector3,"Slerp(Vector3,Vector3,Single)",call,Assembly-CSharp-firstpass,2
+Math and value types,UnityEngine.Vector3,"op_Inequality(Vector3,Vector3)",call,Assembly-CSharp,2
+Math and value types,UnityEngine.Vector3,op_UnaryNegation(Vector3),call,GoKit,2
+Math and value types,UnityEngine.Vector3,x,field,Assembly-CSharp-firstpass,2
+Math and value types,UnityEngine.Vector3,y,field,Assembly-CSharp-firstpass,2
+Math and value types,UnityEngine.Vector3,,arrayop,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Vector3,,typeop,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Vector3,"Max(Vector3,Vector3)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector3,"Min(Vector3,Vector3)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector3,"MoveTowards(Vector3,Vector3,Single)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector3,Normalize(Vector3),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector3,"Slerp(Vector3,Vector3,Single)",call,GoKit,1
+Math and value types,UnityEngine.Vector3,get_forward(),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector3,get_left(),call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector3,get_magnitude(),call,GoKit,1
+Math and value types,UnityEngine.Vector3,get_up(),call,GoKit,1
+Math and value types,UnityEngine.Vector3,z,field,Assembly-CSharp-firstpass,1
+Math and value types,UnityEngine.Vector4,op_Implicit(Vector2),call,Assembly-CSharp,30
+Math and value types,UnityEngine.Vector4,y,field,Assembly-CSharp,29
+Math and value types,UnityEngine.Vector4,,typeop,Assembly-CSharp,27
+Math and value types,UnityEngine.Vector4,x,field,Assembly-CSharp,26
+Math and value types,UnityEngine.Vector4,w,field,Assembly-CSharp,21
+Math and value types,UnityEngine.Vector4,,fieldtype,Assembly-CSharp,20
+Math and value types,UnityEngine.Vector4,".ctor(Single,Single,Single,Single)",call,Assembly-CSharp,20
+Math and value types,UnityEngine.Vector4,z,field,Assembly-CSharp,18
+Math and value types,UnityEngine.Vector4,,signature,Assembly-CSharp,12
+Math and value types,UnityEngine.Vector4,,local,Assembly-CSharp,9
+Math and value types,UnityEngine.Vector4,get_zero(),call,Assembly-CSharp,7
+Math and value types,UnityEngine.Vector4,,fieldtype,GoKit,5
+Math and value types,UnityEngine.Vector4,,signature,GoKit,5
+Math and value types,UnityEngine.Vector4,,typearg,Assembly-CSharp,4
+Math and value types,UnityEngine.Vector4,op_Implicit(Vector4),call,Assembly-CSharp,3
+Math and value types,UnityEngine.Vector4,,local,GoKit,2
+Math and value types,UnityEngine.Vector4,,typearg,GoKit,2
+Math and value types,UnityEngine.Vector4,w,field,GoKit,2
+Math and value types,UnityEngine.Vector4,x,field,GoKit,2
+Math and value types,UnityEngine.Vector4,y,field,GoKit,2
+Math and value types,UnityEngine.Vector4,z,field,GoKit,2
+Math and value types,UnityEngine.Vector4,".ctor(Single,Single,Single,Single)",call,GoKit,1
+Math and value types,UnityEngine.Vector4,"Lerp(Vector4,Vector4,Single)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector4,"op_Inequality(Vector4,Vector4)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector4,"op_Multiply(Vector4,Single)",call,Assembly-CSharp,1
+Math and value types,UnityEngine.Vector4,"op_Subtraction(Vector4,Vector4)",call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.AsyncOperation,get_isDone(),call,Assembly-CSharp-firstpass,5
+"Objects, scenes, lifecycle and time",UnityEngine.AsyncOperation,set_allowSceneActivation(Boolean),call,Assembly-CSharp-firstpass,2
+"Objects, scenes, lifecycle and time",UnityEngine.AsyncOperation,,fieldtype,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.AsyncOperation,,signature,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.AsyncOperation,add_completed(Action`1),call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.AsyncOperation,get_progress(),call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.Behaviour,set_enabled(Boolean),call,Assembly-CSharp,9
+"Objects, scenes, lifecycle and time",UnityEngine.Behaviour,get_enabled(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Behaviour,set_enabled(Boolean),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.Behaviour,get_enabled(),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.Component,get_gameObject(),call,Assembly-CSharp,34
+"Objects, scenes, lifecycle and time",UnityEngine.Component,get_gameObject(),call,Assembly-CSharp-firstpass,11
+"Objects, scenes, lifecycle and time",UnityEngine.Component,GetComponent(),call,Assembly-CSharp,5
+"Objects, scenes, lifecycle and time",UnityEngine.Component,get_transform(),call,Assembly-CSharp-firstpass,4
+"Objects, scenes, lifecycle and time",UnityEngine.Component,get_transform(),call,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.Component,GetComponentInParent(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Component,GetComponent(),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.Component,set_tag(String),call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.Events.UnityEvent,,fieldtype,Assembly-CSharp-firstpass,5
+"Objects, scenes, lifecycle and time",UnityEngine.Events.UnityEvent,Invoke(),call,Assembly-CSharp-firstpass,5
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,get_transform(),call,Assembly-CSharp,31
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,AddComponent(),call,Assembly-CSharp,23
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,GetComponent(),call,Assembly-CSharp,19
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,SetActive(Boolean),call,Assembly-CSharp,15
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,,fieldtype,Assembly-CSharp,12
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,.ctor(String),call,Assembly-CSharp,12
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,,signature,Assembly-CSharp,8
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,SetActive(Boolean),call,Assembly-CSharp-firstpass,4
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,,fieldtype,Assembly-CSharp-firstpass,3
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,,local,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,,typeop,GoKit,3
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,.ctor(),call,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,get_activeSelf(),call,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,set_layer(Int32),call,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,GetComponents(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,,local,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,,signature,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,,typearg,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,.ctor(String),call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,.ctor(String),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,".ctor(String,Type[])",call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,".ctor(String,Type[])",call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,AddComponent(),call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,AddComponent(),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.GameObject,GetComponent(),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.LayerMask,GetMask(String[]),call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.MonoBehaviour,,base,Assembly-CSharp,30
+"Objects, scenes, lifecycle and time",UnityEngine.MonoBehaviour,.ctor(),call,Assembly-CSharp,30
+"Objects, scenes, lifecycle and time",UnityEngine.MonoBehaviour,,base,Assembly-CSharp-firstpass,12
+"Objects, scenes, lifecycle and time",UnityEngine.MonoBehaviour,.ctor(),call,Assembly-CSharp-firstpass,12
+"Objects, scenes, lifecycle and time",UnityEngine.MonoBehaviour,StartCoroutine(IEnumerator),call,Assembly-CSharp,8
+"Objects, scenes, lifecycle and time",UnityEngine.MonoBehaviour,,base,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.MonoBehaviour,.ctor(),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.MonoBehaviour,StartCoroutine(IEnumerator),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,"op_Inequality(Object,Object)",call,Assembly-CSharp,152
+"Objects, scenes, lifecycle and time",UnityEngine.Object,"op_Equality(Object,Object)",call,Assembly-CSharp,99
+"Objects, scenes, lifecycle and time",UnityEngine.Object,Destroy(Object),call,Assembly-CSharp,87
+"Objects, scenes, lifecycle and time",UnityEngine.Object,set_name(String),call,Assembly-CSharp,26
+"Objects, scenes, lifecycle and time",UnityEngine.Object,op_Implicit(Object),call,Assembly-CSharp,17
+"Objects, scenes, lifecycle and time",UnityEngine.Object,get_name(),call,Assembly-CSharp,11
+"Objects, scenes, lifecycle and time",UnityEngine.Object,,signature,Assembly-CSharp-firstpass,9
+"Objects, scenes, lifecycle and time",UnityEngine.Object,"op_Equality(Object,Object)",call,Assembly-CSharp-firstpass,9
+"Objects, scenes, lifecycle and time",UnityEngine.Object,"op_Inequality(Object,Object)",call,Assembly-CSharp-firstpass,9
+"Objects, scenes, lifecycle and time",UnityEngine.Object,Destroy(Object),call,Assembly-CSharp-firstpass,5
+"Objects, scenes, lifecycle and time",UnityEngine.Object,DontDestroyOnLoad(Object),call,Assembly-CSharp-firstpass,4
+"Objects, scenes, lifecycle and time",UnityEngine.Object,,local,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Object,DontDestroyOnLoad(Object),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Object,FindObjectOfType(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Object,FindObjectOfType(Boolean),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Object,op_Implicit(Object),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.Object,,fieldtype,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,DontDestroyOnLoad(Object),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,FindObjectOfType(Type),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,FindObjectsOfType(),call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,Instantiate(!!0),call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,"Instantiate(!!0,Transform)",call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,"Instantiate(!!0,Transform,Boolean)",call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,"op_Equality(Object,Object)",call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.Object,set_name(String),call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.SceneManagement.SceneManager,"LoadSceneAsync(String,LoadSceneMode)",call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.ScriptableObject,,base,Assembly-CSharp-firstpass,2
+"Objects, scenes, lifecycle and time",UnityEngine.ScriptableObject,.ctor(),call,Assembly-CSharp-firstpass,2
+"Objects, scenes, lifecycle and time",UnityEngine.ScriptableObject,CreateInstance(Type),call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_deltaTime(),call,Assembly-CSharp,26
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_time(),call,Assembly-CSharp,18
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_frameCount(),call,Assembly-CSharp,11
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_time(),call,GoKit,6
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_fixedDeltaTime(),call,Assembly-CSharp,5
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_deltaTime(),call,GoKit,3
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_realtimeSinceStartup(),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_renderedFrameCount(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_smoothDeltaTime(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_timeSinceLevelLoad(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_unscaledTime(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_realtimeSinceStartup(),call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.Time,get_unscaledDeltaTime(),call,Assembly-CSharp-firstpass,1
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,,signature,GoKit,14
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,,typeop,GoKit,12
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_parent(Transform),call,Assembly-CSharp,8
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_position(),call,GoKit,6
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,,fieldtype,GoKit,5
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_eulerAngles(),call,GoKit,4
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_localPosition(),call,GoKit,4
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_localScale(),call,GoKit,4
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_position(Vector3),call,Assembly-CSharp,4
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_localScale(),call,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_rotation(),call,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_rotation(),call,GoKit,3
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_localPosition(Vector3),call,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_localPosition(Vector3),call,GoKit,3
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_localScale(Vector3),call,Assembly-CSharp,3
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_localScale(Vector3),call,GoKit,3
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_position(Vector3),call,GoKit,3
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,,local,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,SetAsLastSibling(),call,Assembly-CSharp-firstpass,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_localEulerAngles(),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_localRotation(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_localRotation(),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_parent(),call,Assembly-CSharp-firstpass,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_position(),call,Assembly-CSharp,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_eulerAngles(Vector3),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_localEulerAngles(Vector3),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_rotation(Quaternion),call,GoKit,2
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,,fieldtype,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,"LookAt(Transform,Vector3)",call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,"Rotate(Single,Single,Single,Space)",call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,get_localPosition(),call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_localRotation(Quaternion),call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_localRotation(Quaternion),call,GoKit,1
+"Objects, scenes, lifecycle and time",UnityEngine.Transform,set_rotation(Quaternion),call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.WaitForEndOfFrame,.ctor(),call,Assembly-CSharp,1
+"Objects, scenes, lifecycle and time",UnityEngine.WaitForSeconds,.ctor(Single),call,Assembly-CSharp,1
+Physics,UnityEngine.BoxCollider,,typeop,Assembly-CSharp,3
+Physics,UnityEngine.BoxCollider,get_center(),call,Assembly-CSharp,1
+Physics,UnityEngine.BoxCollider,get_size(),call,Assembly-CSharp,1
+Physics,UnityEngine.Collider,,local,Assembly-CSharp,4
+Physics,UnityEngine.Collider,,typearg,Assembly-CSharp,2
+Physics,UnityEngine.MeshCollider,,signature,Assembly-CSharp,2
+Physics,UnityEngine.MeshCollider,set_convex(Boolean),call,Assembly-CSharp,2
+Physics,UnityEngine.MeshCollider,,fieldtype,Assembly-CSharp,1
+Physics,UnityEngine.MeshCollider,,local,Assembly-CSharp,1
+Physics,UnityEngine.MeshCollider,,typearg,Assembly-CSharp,1
+Physics,UnityEngine.MeshCollider,,typeop,Assembly-CSharp,1
+Physics,UnityEngine.MeshCollider,set_sharedMesh(Mesh),call,Assembly-CSharp,1
+Physics,UnityEngine.SphereCollider,,typeop,Assembly-CSharp,3
+Physics,UnityEngine.SphereCollider,,local,Assembly-CSharp,1
+Physics,UnityEngine.SphereCollider,get_center(),call,Assembly-CSharp,1
+Physics,UnityEngine.SphereCollider,get_radius(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,get_main(),call,Assembly-CSharp,20
+"Rendering, textures and display",UnityEngine.Camera,"RemoveCommandBuffer(CameraEvent,CommandBuffer)",call,Assembly-CSharp,7
+"Rendering, textures and display",UnityEngine.Camera,set_orthographicSize(Single),call,Assembly-CSharp,6
+"Rendering, textures and display",UnityEngine.Camera,set_targetTexture(RenderTexture),call,Assembly-CSharp,6
+"Rendering, textures and display",UnityEngine.Camera,,fieldtype,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Camera,GetCommandBuffers(CameraEvent),call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Camera,,signature,Assembly-CSharp,4
+"Rendering, textures and display",UnityEngine.Camera,,typearg,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Camera,"AddCommandBuffer(CameraEvent,CommandBuffer)",call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Camera,get_pixelRect(),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Camera,set_rect(Rect),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Camera,get_depthTextureMode(),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Camera,get_targetTexture(),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Camera,set_depth(Single),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Camera,set_depthTextureMode(DepthTextureMode),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Camera,set_farClipPlane(Single),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Camera,set_nearClipPlane(Single),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Camera,set_orthographic(Boolean),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Camera,,local,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,get_cullingMask(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,set_allowDynamicResolution(Boolean),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,set_allowHDR(Boolean),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,set_allowMSAA(Boolean),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,set_aspect(Single),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,set_backgroundColor(Color),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,set_clearFlags(CameraClearFlags),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,set_cullingMask(Int32),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Camera,set_useOcclusionCulling(Boolean),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Display,get_main(),call,Assembly-CSharp,6
+"Rendering, textures and display",UnityEngine.Display,get_systemHeight(),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Display,get_systemWidth(),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.FilterMode,,fieldtype,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.FilterMode,,signature,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Graphics,"Blit(Texture,RenderTexture,Material)",call,Assembly-CSharp,16
+"Rendering, textures and display",UnityEngine.Graphics,"Blit(Texture,Material)",call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Graphics,"Blit(Texture,RenderTexture)",call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Graphics,"CopyTexture(Texture,Int32,Int32,Int32,Int32,Int32,Int32,Texture,Int32,Int32,Int32,Int32)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.ImageConversion,"LoadImage(Texture2D,Byte[])",call,Assembly-CSharp,29
+"Rendering, textures and display",UnityEngine.ImageConversion,EncodeToPNG(Texture2D),call,Assembly-CSharp,6
+"Rendering, textures and display",UnityEngine.ImageConversion,"LoadImage(Texture2D,Byte[],Boolean)",call,Assembly-CSharp,4
+"Rendering, textures and display",UnityEngine.ImageConversion,"LoadImage(Texture2D,Byte[])",call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Mesh,set_vertices(Vector3[]),call,Assembly-CSharp,22
+"Rendering, textures and display",UnityEngine.Mesh,,fieldtype,Assembly-CSharp,20
+"Rendering, textures and display",UnityEngine.Mesh,.ctor(),call,Assembly-CSharp,16
+"Rendering, textures and display",UnityEngine.Mesh,set_uv(Vector2[]),call,Assembly-CSharp,15
+"Rendering, textures and display",UnityEngine.Mesh,set_triangles(Int32[]),call,Assembly-CSharp,14
+"Rendering, textures and display",UnityEngine.Mesh,,signature,Assembly-CSharp,12
+"Rendering, textures and display",UnityEngine.Mesh,RecalculateBounds(),call,Assembly-CSharp,10
+"Rendering, textures and display",UnityEngine.Mesh,set_colors32(Color32[]),call,Assembly-CSharp,6
+"Rendering, textures and display",UnityEngine.Mesh,,local,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Mesh,,typeop,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Mesh,MarkDynamic(),call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Mesh,get_vertices(),call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Mesh,set_colors(Color[]),call,Assembly-CSharp,4
+"Rendering, textures and display",UnityEngine.Mesh,set_bounds(Bounds),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Mesh,Clear(),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Mesh,"SetIndices(Int32[],MeshTopology,Int32)",call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Mesh,"SetVertices(Vector3[],Int32,Int32)",call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Mesh,get_vertexCount(),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Mesh,SetColors(Color32[]),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Mesh,"SetIndices(Int32[],MeshTopology,Int32,Boolean)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Mesh,"SetUVs(Int32,Vector2[])",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Mesh,"SetUVs(Int32,Vector2[],Int32,Int32)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Mesh,"SetUVs(Int32,Vector3[],Int32,Int32)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Mesh,SetVertices(Vector3[]),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Mesh,get_colors(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Mesh,get_uv(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.MeshFilter,set_sharedMesh(Mesh),call,Assembly-CSharp,8
+"Rendering, textures and display",UnityEngine.MeshFilter,get_sharedMesh(),call,Assembly-CSharp,7
+"Rendering, textures and display",UnityEngine.MeshFilter,,typearg,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.MeshFilter,,fieldtype,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.MeshFilter,,local,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.MeshFilter,,typeop,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.MeshFilter,get_mesh(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.MeshRenderer,,typearg,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.MeshRenderer,,fieldtype,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.MeshRenderer,,local,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.MeshRenderer,,typeop,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.QualitySettings,set_vSyncCount(Int32),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.QualitySettings,GetQualityLevel(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.QualitySettings,get_maxQueuedFrames(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.QualitySettings,get_vSyncCount(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.RenderTexture,,fieldtype,Assembly-CSharp,19
+"Rendering, textures and display",UnityEngine.RenderTexture,".ctor(Int32,Int32,Int32,RenderTextureFormat,RenderTextureReadWrite)",call,Assembly-CSharp,10
+"Rendering, textures and display",UnityEngine.RenderTexture,".ctor(Int32,Int32,Int32,RenderTextureFormat)",call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.RenderTexture,".ctor(Int32,Int32,Int32)",call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.RenderTexture,"GetTemporary(Int32,Int32,Int32,RenderTextureFormat,RenderTextureReadWrite)",call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.RenderTexture,Release(),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.RenderTexture,ReleaseTemporary(RenderTexture),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.RenderTexture,set_autoGenerateMips(Boolean),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.RenderTexture,set_useMipMap(Boolean),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.RenderTexture,,local,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.RenderTexture,,signature,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.RenderTexture,"GetTemporary(Int32,Int32)",call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.RenderTexture,Create(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.RenderTexture,DiscardContents(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.RenderTexture,"GetTemporary(Int32,Int32,Int32,RenderTextureFormat)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Renderer,get_material(),call,Assembly-CSharp,8
+"Rendering, textures and display",UnityEngine.Renderer,,typearg,Assembly-CSharp,7
+"Rendering, textures and display",UnityEngine.Renderer,,typeop,GoKit,3
+"Rendering, textures and display",UnityEngine.Renderer,SetPropertyBlock(MaterialPropertyBlock),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Renderer,get_material(),call,GoKit,3
+"Rendering, textures and display",UnityEngine.Renderer,,typearg,GoKit,2
+"Rendering, textures and display",UnityEngine.Renderer,GetPropertyBlock(MaterialPropertyBlock),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Renderer,set_sharedMaterial(Material),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Renderer,get_isVisible(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Renderer,set_material(Material),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Renderer,set_receiveShadows(Boolean),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Renderer,set_shadowCastingMode(ShadowCastingMode),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.AsyncGPUReadback,"Request(Texture,Int32,Action`1)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.AsyncGPUReadbackRequest,,signature,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.AsyncGPUReadbackRequest,GetData(Int32),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.AsyncGPUReadbackRequest,get_hasError(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.CameraEvent,,signature,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Rendering.CameraEvent,,fieldtype,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,,local,Assembly-CSharp,9
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,,fieldtype,Assembly-CSharp,7
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,,signature,Assembly-CSharp,6
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,get_name(),call,Assembly-CSharp,6
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,,typearg,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,.ctor(),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,set_name(String),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,"Blit(Texture,RenderTargetIdentifier,Material)",call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,Dispose(),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,"Blit(RenderTargetIdentifier,RenderTargetIdentifier)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,"Blit(RenderTargetIdentifier,RenderTargetIdentifier,Material)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,"Blit(Texture,RenderTargetIdentifier)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,"CopyTexture(RenderTargetIdentifier,RenderTargetIdentifier)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.CommandBuffer,"SetGlobalTexture(String,RenderTargetIdentifier)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Rendering.RenderTargetIdentifier,op_Implicit(Texture),call,Assembly-CSharp,12
+"Rendering, textures and display",UnityEngine.Rendering.RenderTargetIdentifier,,signature,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Resolution,,local,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Resolution,,local,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Resolution,,typeop,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Resolution,get_height(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Resolution,get_refreshRate(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Resolution,get_width(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.ScalableBufferManager,get_heightScaleFactor(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.ScalableBufferManager,get_widthScaleFactor(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Screen,"SetResolution(Int32,Int32,Boolean)",call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Screen,get_fullScreen(),call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Screen,get_currentResolution(),call,Assembly-CSharp-firstpass,3
+"Rendering, textures and display",UnityEngine.Screen,get_height(),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Screen,get_width(),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Screen,set_fullScreen(Boolean),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Screen,get_currentResolution(),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Screen,get_height(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Screen,get_safeArea(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Screen,get_width(),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.ScreenCapture,CaptureScreenshot(String),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.ScreenOrientation,,signature,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.ScreenOrientation,,fieldtype,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Texture,get_height(),call,Assembly-CSharp,86
+"Rendering, textures and display",UnityEngine.Texture,get_width(),call,Assembly-CSharp,79
+"Rendering, textures and display",UnityEngine.Texture,set_filterMode(FilterMode),call,Assembly-CSharp,78
+"Rendering, textures and display",UnityEngine.Texture,set_wrapMode(TextureWrapMode),call,Assembly-CSharp,38
+"Rendering, textures and display",UnityEngine.Texture,,signature,Assembly-CSharp,12
+"Rendering, textures and display",UnityEngine.Texture,set_anisoLevel(Int32),call,Assembly-CSharp,11
+"Rendering, textures and display",UnityEngine.Texture,,fieldtype,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Texture,,typearg,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Texture,,typeop,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Texture,,local,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Texture,get_filterMode(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Texture,get_wrapMode(),call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Texture,set_anisoLevel(Int32),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Texture,set_filterMode(FilterMode),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Texture,set_wrapMode(TextureWrapMode),call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Texture2D,"GetPixel(Int32,Int32)",call,Assembly-CSharp,156
+"Rendering, textures and display",UnityEngine.Texture2D,"SetPixel(Int32,Int32,Color)",call,Assembly-CSharp,76
+"Rendering, textures and display",UnityEngine.Texture2D,,local,Assembly-CSharp,68
+"Rendering, textures and display",UnityEngine.Texture2D,,fieldtype,Assembly-CSharp,63
+"Rendering, textures and display",UnityEngine.Texture2D,".ctor(Int32,Int32,TextureFormat,Boolean)",call,Assembly-CSharp,52
+"Rendering, textures and display",UnityEngine.Texture2D,,signature,Assembly-CSharp,43
+"Rendering, textures and display",UnityEngine.Texture2D,".ctor(Int32,Int32)",call,Assembly-CSharp,40
+"Rendering, textures and display",UnityEngine.Texture2D,Apply(),call,Assembly-CSharp,37
+"Rendering, textures and display",UnityEngine.Texture2D,,typeop,Assembly-CSharp,36
+"Rendering, textures and display",UnityEngine.Texture2D,get_blackTexture(),call,Assembly-CSharp,22
+"Rendering, textures and display",UnityEngine.Texture2D,,arrayop,Assembly-CSharp,13
+"Rendering, textures and display",UnityEngine.Texture2D,SetPixels(Color[]),call,Assembly-CSharp,10
+"Rendering, textures and display",UnityEngine.Texture2D,,local,Assembly-CSharp-firstpass,9
+"Rendering, textures and display",UnityEngine.Texture2D,,fieldtype,Assembly-CSharp-firstpass,8
+"Rendering, textures and display",UnityEngine.Texture2D,GetPixels(),call,Assembly-CSharp,8
+"Rendering, textures and display",UnityEngine.Texture2D,".ctor(Int32,Int32,TextureFormat,Boolean,Boolean)",call,Assembly-CSharp,6
+"Rendering, textures and display",UnityEngine.Texture2D,,signature,Assembly-CSharp-firstpass,5
+"Rendering, textures and display",UnityEngine.Texture2D,Apply(Boolean),call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Texture2D,"SetPixels(Int32,Int32,Int32,Int32,Color[])",call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Texture2D,get_whiteTexture(),call,Assembly-CSharp,5
+"Rendering, textures and display",UnityEngine.Texture2D,"GetPixels(Int32,Int32,Int32,Int32,Int32)",call,Assembly-CSharp,4
+"Rendering, textures and display",UnityEngine.Texture2D,"SetPixels(Int32,Int32,Int32,Int32,Color[],Int32)",call,Assembly-CSharp,4
+"Rendering, textures and display",UnityEngine.Texture2D,"GetPixelBilinear(Single,Single)",call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Texture2D,GetPixels32(),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Texture2D,SetPixels32(Color32[]),call,Assembly-CSharp,3
+"Rendering, textures and display",UnityEngine.Texture2D,,typearg,Assembly-CSharp-firstpass,2
+"Rendering, textures and display",UnityEngine.Texture2D,,typeop,Assembly-CSharp-firstpass,2
+"Rendering, textures and display",UnityEngine.Texture2D,"Resize(Int32,Int32)",call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Texture2D,get_format(),call,Assembly-CSharp,2
+"Rendering, textures and display",UnityEngine.Texture2D,".ctor(Int32,Int32)",call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Texture2D,".ctor(Int32,Int32,TextureFormat,Boolean,Boolean)",call,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.Texture2D,"GetPixels(Int32,Int32,Int32,Int32)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Texture2D,"ReadPixels(Rect,Int32,Int32)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Texture2D,"ReadPixels(Rect,Int32,Int32,Boolean)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Texture2D,"SetPixelData(!!0[],Int32,Int32)",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.Texture2D,"SetPixels32(Int32,Int32,Int32,Int32,Color32[])",call,Assembly-CSharp,1
+"Rendering, textures and display",UnityEngine.TextureFormat,,signature,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.TextureWrapMode,,fieldtype,Assembly-CSharp-firstpass,1
+"Rendering, textures and display",UnityEngine.TextureWrapMode,,signature,Assembly-CSharp,1
+Shaders and materials,UnityEngine.ComputeBuffer,get_count(),call,Assembly-CSharp,3
+Shaders and materials,UnityEngine.ComputeBuffer,,fieldtype,Assembly-CSharp,1
+Shaders and materials,UnityEngine.ComputeBuffer,".ctor(Int32,Int32)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.ComputeBuffer,Release(),call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.ComputeBuffer,SetData(Array),call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.ComputeShader,,fieldtype,Assembly-CSharp,2
+Shaders and materials,UnityEngine.ComputeShader,"Dispatch(Int32,Int32,Int32,Int32)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.ComputeShader,"SetBuffer(Int32,String,ComputeBuffer)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.ComputeShader,"SetFloat(String,Single)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.ComputeShader,"SetVector(String,Vector4)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.Material,.ctor(Shader),call,Assembly-CSharp,18
+Shaders and materials,UnityEngine.Material,,fieldtype,Assembly-CSharp,16
+Shaders and materials,UnityEngine.Material,"SetFloat(Int32,Single)",call,Assembly-CSharp,10
+Shaders and materials,UnityEngine.Material,set_renderQueue(Int32),call,Assembly-CSharp,6
+Shaders and materials,UnityEngine.Material,,signature,Assembly-CSharp,5
+Shaders and materials,UnityEngine.Material,,local,Assembly-CSharp,3
+Shaders and materials,UnityEngine.Material,,typeop,GoKit,3
+Shaders and materials,UnityEngine.Material,"SetVector(String,Vector4)",call,Assembly-CSharp,3
+Shaders and materials,UnityEngine.Material,,signature,GoKit,2
+Shaders and materials,UnityEngine.Material,,typeop,Assembly-CSharp,2
+Shaders and materials,UnityEngine.Material,EnableKeyword(String),call,Assembly-CSharp,2
+Shaders and materials,UnityEngine.Material,GetColor(String),call,GoKit,2
+Shaders and materials,UnityEngine.Material,get_renderQueue(),call,Assembly-CSharp,2
+Shaders and materials,UnityEngine.Material,,fieldtype,GoKit,1
+Shaders and materials,UnityEngine.Material,"SetColor(String,Color)",call,GoKit,1
+Shaders and materials,UnityEngine.Material,"SetFloat(String,Single)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.Material,"SetTexture(Int32,Texture)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.Material,"SetTexture(String,Texture)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.Material,set_mainTexture(Texture),call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.MaterialPropertyBlock,,fieldtype,Assembly-CSharp,1
+Shaders and materials,UnityEngine.MaterialPropertyBlock,.ctor(),call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.MaterialPropertyBlock,Clear(),call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.MaterialPropertyBlock,"SetBuffer(String,ComputeBuffer)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.MaterialPropertyBlock,"SetColor(String,Color)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.MaterialPropertyBlock,"SetFloat(String,Single)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.MaterialPropertyBlock,"SetTexture(String,Texture)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.Shader,Find(String),call,Assembly-CSharp,382
+Shaders and materials,UnityEngine.Shader,PropertyToID(String),call,Assembly-CSharp,74
+Shaders and materials,UnityEngine.Shader,"SetGlobalVector(Int32,Vector4)",call,Assembly-CSharp,46
+Shaders and materials,UnityEngine.Shader,"SetGlobalFloat(Int32,Single)",call,Assembly-CSharp,42
+Shaders and materials,UnityEngine.Shader,"SetGlobalTexture(String,Texture)",call,Assembly-CSharp,40
+Shaders and materials,UnityEngine.Shader,"SetGlobalFloat(String,Single)",call,Assembly-CSharp,26
+Shaders and materials,UnityEngine.Shader,DisableKeyword(String),call,Assembly-CSharp,24
+Shaders and materials,UnityEngine.Shader,"SetGlobalTexture(Int32,Texture)",call,Assembly-CSharp,20
+Shaders and materials,UnityEngine.Shader,EnableKeyword(String),call,Assembly-CSharp,15
+Shaders and materials,UnityEngine.Shader,"SetGlobalVector(String,Vector4)",call,Assembly-CSharp,12
+Shaders and materials,UnityEngine.Shader,"SetGlobalColor(String,Color)",call,Assembly-CSharp,9
+Shaders and materials,UnityEngine.Shader,"SetGlobalColor(Int32,Color)",call,Assembly-CSharp,7
+Shaders and materials,UnityEngine.Shader,,signature,Assembly-CSharp,5
+Shaders and materials,UnityEngine.Shader,"SetGlobalVectorArray(String,Vector4[])",call,Assembly-CSharp,4
+Shaders and materials,UnityEngine.Shader,GetGlobalFloat(String),call,Assembly-CSharp,2
+Shaders and materials,UnityEngine.Shader,,fieldtype,Assembly-CSharp,1
+Shaders and materials,UnityEngine.Shader,"SetGlobalInt(Int32,Int32)",call,Assembly-CSharp,1
+Shaders and materials,UnityEngine.Shader,"SetGlobalInt(String,Int32)",call,Assembly-CSharp,1
+Unity UI,UnityEngine.Canvas,,local,Assembly-CSharp,1
+Unity UI,UnityEngine.Canvas,,typearg,Assembly-CSharp,1
+Unity UI,UnityEngine.Font,,fieldtype,Assembly-CSharp-firstpass,1
+Unity UI,UnityEngine.Font,,signature,Assembly-CSharp-firstpass,1
+Unity UI,UnityEngine.RectTransform,,typearg,Assembly-CSharp,2
+Unity UI,UnityEngine.RectTransform,,fieldtype,Assembly-CSharp,1
+Unity UI,UnityEngine.RectTransform,get_rect(),call,Assembly-CSharp,1
+Unity UI,UnityEngine.RectTransform,set_offsetMax(Vector2),call,Assembly-CSharp,1
+Unity UI,UnityEngine.RectTransform,set_offsetMin(Vector2),call,Assembly-CSharp,1
+Unity UI,UnityEngine.UI.CanvasScaler,set_referenceResolution(Vector2),call,Assembly-CSharp,3
+Unity UI,UnityEngine.UI.CanvasScaler,,fieldtype,Assembly-CSharp,2
+Unity UI,UnityEngine.UI.CanvasScaler,,typearg,Assembly-CSharp,2
+Unity UI,UnityEngine.UI.CanvasScaler,get_referenceResolution(),call,Assembly-CSharp,2
+Unity UI,UnityEngine.UI.RawImage,set_texture(Texture),call,Assembly-CSharp,3
+Unity UI,UnityEngine.UI.RawImage,,fieldtype,Assembly-CSharp,1
+Unity UI,UnityEngine.UI.RawImage,set_uvRect(Rect),call,Assembly-CSharp,1
+Unity UI,UnityEngine.UI.Text,set_text(String),call,Assembly-CSharp-firstpass,19
+Unity UI,UnityEngine.UI.Text,,fieldtype,Assembly-CSharp-firstpass,15
+Unity UI,UnityEngine.UI.Text,set_font(Font),call,Assembly-CSharp-firstpass,5
+Unity UI,UnityEngine.UI.Text,,fieldtype,Assembly-CSharp,1
+Unity UI,UnityEngine.UI.Text,get_text(),call,Assembly-CSharp-firstpass,1
+Unity UI,UnityEngine.UI.Text,set_text(String),call,Assembly-CSharp,1
