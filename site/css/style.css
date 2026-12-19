@@ -49,8 +49,6 @@ button.ghost { background: transparent; border: 1px solid var(--line); }
 }
 .loader { width: min(560px, 100% - 32px); margin: 46px auto 40px; font-size: 16px; line-height: 1.5; }
 .loader h1 { font-size: 22px; margin: 0 0 16px; }
-.loader > p { margin: 0 0 18px; color: #d0d0d0; }
-.loader > p b { color: var(--text); }
 .tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
 .tab { background: transparent; color: #b0b0b5; border: 1px solid transparent; border-bottom: 0; border-radius: 6px 6px 0 0; padding: 6px 18px; margin-bottom: -1px; }
 .tab.active { background: var(--panel); color: var(--text); border-color: var(--line); }
@@ -58,11 +56,12 @@ button.ghost { background: transparent; border: 1px solid var(--line); }
 .card h2 { font-size: 16px; margin: 0 0 4px; }
 .card p { margin: 0 0 14px; }
 .card .hint { color: var(--muted); font-size: 13px; line-height: 1.85; }
-.card .warn { color: var(--warn); }
-.card ul { margin: 0; padding-left: 18px; }
-.card li { margin: 2px 0; }
 .card code { font-size: 12px; }
 .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.pick { position: relative; }
+.pick-menu { position: absolute; z-index: 2; top: calc(100% + 6px); left: 0; min-width: 100%; display: grid; gap: 2px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px #000a; }
+.pick-menu button { background: transparent; text-align: left; }
+.pick-menu button:hover, .pick-menu button:focus-visible { background: var(--panel-2); }
 .settings { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; font-size: 14px; }
 .settings select { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; max-width: 250px; }
 .settings input { justify-self: end; width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }

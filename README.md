@@ -4,10 +4,10 @@ Plays **your own** copy of Rain World in the browser, and includes a viewer for 
 
 ## Playing
 
-1. Open the site and click **Choose game folder**. Pick the whole Rain World folder, the one that contains `RainWorld_Data`.
+1. Open the site and click **Choose game files**. Pick the whole Rain World folder, the one that contains `RainWorld_Data`, or a zip of it.
 2. Click **Play**. The site prepares the game code in your browser's memory, which takes about 30 seconds, then opens the game's own main menu.
 
-The first time, the site also copies the files the game needs (about 3.3 GB, or 5.6 GB with Downpour) into the browser's private storage, so you only choose the folder once. You can play while it copies. **Remove saved game files** deletes the copy. If the browser has too little free space, the game still plays but the folder must be chosen again next time. Choose the folder again after a game update. Dropping the folder on the page also works.
+The first time, the site also copies the files the game needs (about 3.3 GB, or 5.6 GB with Downpour) into the browser's private storage, so you only choose them once. You can play while a folder copies. A zip has to finish unpacking first. **Remove saved game files** deletes the copy. If the browser has too little free space, the game still plays but a folder must be chosen again next time. Choose the files again after a game update. Dropping the folder or the zip on the page also works.
 
 - **Downpour, Remix and Dev Tools:** open **Remix** in the main menu, tick what you want and apply. The game combines the files of the chosen mods once, which takes about 15 seconds, and remembers the result. Downpour needs to be part of your own copy. With Dev Tools on, press O in a room to turn it on and H to open it.
 - **Keys:** arrows or WASD to move, Z or Space to jump and select, X to throw, Shift or C to pick up and eat, M for the map, Esc to pause. The mouse works in menus. Change keys under **Options**, then **Input Settings**.

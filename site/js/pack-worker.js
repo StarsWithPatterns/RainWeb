@@ -1,7 +1,9 @@
 // Writes the chosen game files into one file in the browser's private storage. See pack.js.
+import { unpack } from './zip.js';
+
 const CHUNK = 8 << 20;
 
-onmessage = async ({ data: { name, files } }) => {
+onmessage = async ({ data: { name, files, zip } }) => {
   let out;
   try {
     const total = files.reduce((n, [, f]) => n + f.size, 0), room = await navigator.storage.estimate().catch(() => null);
@@ -14,14 +16,23 @@ onmessage = async ({ data: { name, files } }) => {
     // Small files are gathered up first, because many tiny writes are slow.
     let held = [], size = 0;
     const flush = async () => { if (!size) return; const b = new Uint8Array(await new Blob(held).arrayBuffer()); out.write(b, { at: at - size }); held = []; size = 0; };
-    for (const [path, file] of files) {
+    const step = now => { if (now - told > total / 200) { told = now; postMessage({ part: now / total }); } };
+    if (zip) {
+      const some = new Uint8Array(CHUNK); let full = 0; const empty = () => { if (full) out.write(some.subarray(0, full), { at: at - full }); full = 0; };
+      await unpack(zip, files, (path, bytes) => list.push([path, at, bytes]), b => {
+        if (full + b.length > CHUNK) empty();
+        if (b.length > CHUNK) out.write(b, { at }); else { some.set(b, full); full += b.length; }
+        at += b.length; step(at);
+      });
+      empty();
+    } else for (const [path, file] of files) {
       list.push([path, at, file.size]);
       if (file.size > CHUNK) {
         await flush();
-        for (let p = 0; p < file.size; p += CHUNK) { const b = new Uint8Array(await file.slice(p, p + CHUNK).arrayBuffer()); out.write(b, { at: at + p }); if (at + p - told > total / 200) { told = at + p; postMessage({ part: told / total }); } }
+        for (let p = 0; p < file.size; p += CHUNK) { const b = new Uint8Array(await file.slice(p, p + CHUNK).arrayBuffer()); out.write(b, { at: at + p }); step(at + p); }
         at += file.size;
       } else { held.push(file); size += file.size; at += file.size; if (size > CHUNK) await flush(); }
-      if (at - told > total / 200) { told = at; postMessage({ part: at / total }); }
+      step(at);
     }
     await flush(); out.flush(); out.close(); out = null;
     const index = await (await dir.getFileHandle('game.json', { create: true })).createSyncAccessHandle();

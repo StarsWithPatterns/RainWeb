@@ -13,22 +13,23 @@
 
   <main id="loader" class="loader">
     <h1>Rain World web loader</h1>
-    <p>This page runs the game from <b>your own copy</b>. It doesn't include any game files. Your files stay in this browser and aren't uploaded anywhere.</p>
-    <p class="hint">A fan-made tool, not affiliated with or endorsed by Videocult or Akupara Games. Rain World belongs to its owners.</p>
-
     <div class="tabs">
       <button class="tab active" id="tab-play" aria-current="page">Play</button>
       <button class="tab" id="tab-viewer">Room viewer</button>
     </div>
 
     <section class="card">
-      <p class="file"><b>Game folder:</b> <span id="folder-name">none chosen</span></p>
-      <p class="hint">In Steam, right-click the game, then pick Manage, then Browse local files. Choose the whole <code>Rain World</code> folder, the one that contains <code>RainWorld_Data</code>.</p>
+      <p class="file"><b>Game files:</b> <span id="folder-name">none chosen</span></p>
+      <p class="hint">In Steam, right-click the game, then pick Manage, then Browse local files. Choose the whole <code>Rain World</code> folder, or a zip of it.</p>
       <div class="buttons">
-        <button id="pick-dir">Choose game folder</button>
+        <div class="pick">
+          <button id="pick" aria-expanded="false" aria-controls="pick-menu">Choose game files</button>
+          <div id="pick-menu" class="pick-menu" hidden><button id="pick-dir">Folder</button><button id="pick-zip">Zip file</button></div>
+        </div>
         <button id="start" class="primary" disabled>Play</button>
         <button id="forget" hidden>Remove saved game files</button>
         <input id="pick-input" type="file" webkitdirectory directory multiple hidden>
+        <input id="zip-input" type="file" accept=".zip,application/zip" hidden>
       </div>
       <p id="loader-status" class="hint" role="status" aria-live="polite" hidden></p>
     </section>
@@ -46,22 +47,6 @@
         <label for="set-sharp">Sharp pixels when enlarged</label>
         <input id="set-sharp" type="checkbox">
       </div>
-    </section>
-
-    <section class="card">
-      <h2>Controls</h2>
-      <p class="warn"><b>This is an early version.</b> The Watcher and Workshop mods don't load yet.</p>
-      <p class="hint">The first start takes about 30 seconds. Your progress is saved in this browser, separately from your Steam saves.</p>
-      <p class="hint">To play Downpour, open <b>Remix</b> in the game's menu, tick Rain World Remix and More Slugcats Expansion, then apply. Dev Tools is in the same list: press <code>O</code> in a room to turn it on, then <code>H</code> to open it. Your copy of the game needs to include Downpour.</p>
-      <p class="hint">These are the starting keys. Change them in the game under Options, then Input Settings.</p>
-      <ul>
-        <li>Move: arrows or <code>WASD</code></li>
-        <li>Jump and select: <code>Z</code> or <code>Space</code></li>
-        <li>Throw: <code>X</code></li>
-        <li>Pick up and eat: <code>Shift</code> or <code>C</code></li>
-        <li>Map: <code>M</code></li>
-        <li>Pause: <code>Esc</code></li>
-      </ul>
     </section>
   </main>
 

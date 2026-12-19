@@ -2,6 +2,7 @@ import { VFS } from './vfs.js';
 import { Game, findStreamingAssets } from './gamedata.js';
 import { parseRoom, parseRoomHeader, parseKeyValues, TILE_PX, CAMERA_W, CAMERA_H, FEATURE } from './parsers.js';
 import * as pack from './pack.js';
+import { readZip, gameFiles } from './zip.js';
 import { remove } from './store.js';
 import { Player, collect, toStore } from '../game/play.js';
 import { drawGeometry, drawCameraFrames, fileToImageData, imageDataToCanvas, decodeLevel } from './render.js';
@@ -40,9 +41,9 @@ function show(name, size) {
 }
 // Finds StreamingAssets inside the chosen folder.
 async function ready() {
-  if (!picked) throw new Error('Choose your game folder first.');
+  if (!picked) throw new Error('Choose your game files first.');
   const found = await findStreamingAssets(picked);
-  if (!found || found.worldOnly) throw new Error('This does not look like a Rain World folder. Choose the one that contains RainWorld_Data.');
+  if (!found || found.worldOnly) throw new Error('This does not look like Rain World. Choose the whole Rain World folder, or a zip of it.');
   return found;
 }
 // Uses a newly chosen folder right away, and copies what the game needs into the browser in the meantime.
@@ -50,7 +51,7 @@ async function choose(vfs, name) {
   copying?.cancel(); copying = null; picked = null; game = null; if (player.open) player.close(); player.stop(); show(null); tell('Looking through the folder…');
   try {
     picked = vfs; const found = await ready(), got = await collect(vfs, found.vfs, found.path, n => tell(`Looking through the folder… ${n} files`));
-    show(name); if (!pack.supported()) { tell('This browser cannot save the files, so you will need to choose the folder each time.'); return; }
+    show(name); if (!pack.supported()) { tell('This browser cannot save the files, so you will need to choose them each time.'); return; }
     const files = toStore(got), size = files.reduce((n, f) => n + f[1].size, 0); show(name, size);
     navigator.storage.persist?.().catch(() => {}); // asks the browser not to clear them when space runs low
     const job = copying = pack.save(name, files, p => { if (copying === job) tell(`Saving the game files in this browser… ${Math.round(p * 100)}%. You can play while this runs.`); });
@@ -58,13 +59,36 @@ async function choose(vfs, name) {
     if (copying !== job) return; copying = null; tell('Saved. Next time you can press Play straight away.');
   } catch (err) {
     if (err.name === 'AbortError') return; console.error(err);
-    if (copying) { copying = null; tell(`Could not save the game files: ${err.message}. You can still play now, but you will need to choose the folder again next time.`, true); }
+    if (copying) { copying = null; tell(`Could not save the game files: ${err.message}. You can still play now, but you will need to choose them again next time.`, true); }
     else { picked = null; show(null); tell(err.message, true); }
+  }
+}
+// A zip has to be unpacked into the browser before the game can read it, so this one has to finish before Play works.
+async function chooseZip(file) {
+  copying?.cancel(); copying = null; picked = null; game = null; if (player.open) player.close(); player.stop(); show(null); tell('Looking through the zip…');
+  try {
+    if (!pack.supported() || typeof DecompressionStream === 'undefined') throw new Error('This browser cannot unpack the zip. Unpack it yourself and choose the folder.');
+    const name = file.name.replace(/\.zip$/i, ''), vfs = VFS.fromFileList(gameFiles(await readZip(file), name)), found = await findStreamingAssets(vfs);
+    if (!found || found.worldOnly) throw new Error('There is no Rain World in this zip. It needs to hold the whole Rain World folder, with RainWorld_Data in it.');
+    const files = toStore(await collect(vfs, found.vfs, found.path)), size = files.reduce((n, f) => n + f[1].size, 0);
+    const job = copying = pack.save(name, files, p => { if (copying === job) tell(`Unpacking the zip into this browser… ${Math.round(p * 100)}% of ${pack.readable(size)}. You can play when it is done.`); }, file);
+    tell('Unpacking the zip into this browser…'); await job.done; if (copying !== job) return;
+    const saved = await pack.load(); if (!saved) throw new Error('the unpacked files could not be read back');
+    copying = null; picked = VFS.fromFileList(saved.files); show(saved.name, saved.size); tell('Ready. Next time you can press Play straight away, without the zip.');
+  } catch (err) {
+    if (err.name === 'AbortError') return; console.error(err); const was = copying; copying = null; picked = null; show(null); tell(was ? `Could not unpack the zip: ${err.message}.` : err.message, true);
   }
 }
 addEventListener('beforeunload', e => { if (copying) e.preventDefault(); }); // closing now would lose the copy
 
+const menu = open => { $('pick-menu').hidden = !open; $('pick').setAttribute('aria-expanded', open); };
+$('pick').addEventListener('click', () => { menu($('pick-menu').hidden); if (!$('pick-menu').hidden) $('pick-dir').focus(); });
+document.addEventListener('click', e => { if (!e.target.closest?.('.pick')) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('pick-menu').hidden) { menu(false); $('pick').focus(); } });
+$('pick-zip').addEventListener('click', () => { menu(false); $('zip-input').click(); });
+$('zip-input').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) chooseZip(f); e.target.value = ''; });
 $('pick-dir').addEventListener('click', async () => {
+  menu(false);
   if (!window.showDirectoryPicker) { $('pick-input').click(); return; }
   try { const h = await window.showDirectoryPicker({ id: 'rainworld', mode: 'read' }); await choose(VFS.fromHandle(h), h.name); } catch (err) { if (err.name !== 'AbortError') tell(err.message, true); }
 });
@@ -74,7 +98,7 @@ loader.start.addEventListener('click', async () => {
   try { const found = await ready(); await player.play(picked, found.vfs, found.path, /[#&]room=([\w@]+)/.exec(location.hash)?.[1] ?? ''); } catch (err) { tell(err.message, true); }
 });
 loader.forget.addEventListener('click', async () => { copying?.cancel(); copying = null; player.stop(); picked = null; game = null; await pack.remove(); await remove('mods').catch(() => {}); show(null); tell(''); });
-pack.load().then(p => { if (p && !picked && !copying) { picked = VFS.fromFileList(p.files); show(p.name, p.size); if (!p.files.some(f => f.path.includes('/StreamingAssets/mods/'))) tell('Choose the game folder once more to add Downpour and Dev Tools. The files saved by the older version of this page do not include them.'); } });
+pack.load().then(p => { if (p && !picked && !copying) { picked = VFS.fromFileList(p.files); show(p.name, p.size); if (!p.files.some(f => f.path.includes('/StreamingAssets/mods/'))) tell('Choose the game files once more to add Downpour and Dev Tools. The files saved by the older version of this page do not include them.'); } });
 
 // Performance settings, kept in this browser.
 const perf = { scale: $('set-scale'), fps: $('set-fps'), quality: $('set-quality'), sharp: $('set-sharp') };
@@ -83,16 +107,17 @@ const perfNow = () => ({ scale: +perf.scale.value, fps: +perf.fps.value, quality
 const perfChanged = () => { const p = perfNow(); try { localStorage.setItem('performance', JSON.stringify(p)); } catch { /* private window */ } player.set(p); };
 for (const el of Object.values(perf)) el.addEventListener('change', perfChanged);
 
-// Dropping the folder on the page works too.
+// Dropping the folder or the zip on the page works too.
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', async e => {
   e.preventDefault();
   const item = [...(e.dataTransfer?.items || [])].find(i => i.kind === 'file'); if (!item) return;
   try {
+    const file = item.getAsFile(); if (file && /\.zip$/i.test(file.name)) { await chooseZip(file); return; }
     const entry = item.webkitGetAsEntry?.(), h = await item.getAsFileSystemHandle?.();
     if (h?.kind === 'directory') await choose(VFS.fromHandle(h), h.name);
     else if (entry?.isDirectory) await choose(VFS.fromEntry(entry), entry.name);
-    else tell('Drop the game folder, not a file.', true);
+    else tell('Drop the Rain World folder, or a zip of it.', true);
   } catch (err) { tell(err.message, true); }
 });
 
