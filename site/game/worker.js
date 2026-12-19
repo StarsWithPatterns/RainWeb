@@ -15,7 +15,7 @@ const input = { codes: new Set(), tapped: new Set(), x: -1, y: -1, buttons: 0, c
 const say = text => postMessage({ type: 'progress', text });
 const breathe = () => new Promise(r => setTimeout(r, 30));
 
-async function load({ canvas, room, code, again, data, files, bundles, saves, mods, settings: set }) {
+async function load({ canvas, room, code, again, data, files, bundles, saves, mods, settings: set, news }) {
   blobs = files.map(f => f[1]);
   const sync = new FileReaderSync(), shaders = files.filter(([p]) => p.startsWith('shaders/')).map(([p, f]) => { let t; return [p, () => t ??= sync.readAsText(f)]; });
   settings = { ...settings, ...set }; renderer = new Renderer(canvas, shaders, settings.scale);
@@ -24,6 +24,7 @@ async function load({ canvas, room, code, again, data, files, bundles, saves, mo
   rt.setModuleImports('rainweb', {
     upload: (...a) => renderer.upload(...a), layer: (...a) => renderer.layer(...a), global: (...a) => renderer.global(...a), globalArray: (...a) => renderer.globalArray(...a), globalTexture: (...a) => renderer.globalTexture(...a), keyword: (...a) => renderer.keyword(...a),
     sound: text => postMessage({ type: 'sound', text }), save: (file, text) => postMessage({ type: 'save', file, text }), keepPack: (stamp, view) => postMessage({ type: 'mods', stamp, pack: view.slice() }),
+    ask: what => postMessage({ type: 'ask', what }),
     // The game expects files at once. Workers can do that.
     open: id => { opened = new Uint8Array(new FileReaderSync().readAsArrayBuffer(blobs[id])); return opened.length; },
     read: view => { view.set(opened); opened = null; },
@@ -36,6 +37,8 @@ async function load({ canvas, room, code, again, data, files, bundles, saves, mo
   host.Load();
 
   host.SetFiles(files.map(f => f[0]).join('\n'));
+  if (code.list) host.SetMods(code.list);
+  if (news) host.News(news);
   for (const [file, text] of saves) host.AddSave(file, text);
   if (mods) host.AddPack(mods.stamp, mods.pack);
   say('Unpacking sprites…');
@@ -88,6 +91,7 @@ onmessage = ({ data: m }) => {
   else if (m.type === 'key') { if (m.down) { input.codes.add(m.code); input.tapped.add(m.code); } else input.codes.delete(m.code); }
   else if (m.type === 'mouse') { input.x = m.x; input.y = m.y; input.buttons = m.buttons; input.clicked |= m.buttons; input.wheel += m.wheel ?? 0; }
   else if (m.type === 'settings') { const was = settings; settings = { ...settings, ...m.settings }; if (renderer && was.scale !== settings.scale) renderer.resize(settings.scale); if (host && was.quality !== settings.quality) host.Quality(settings.quality); }
+  else if (m.type === 'news') host?.News(m.text);
   else if (m.type === 'release') { input.codes.clear(); input.buttons = 0; }
   else if (m.type === 'start') { try { host.Start(m.room); go(); } catch (e) { fail(e); } }
   else if (m.type === 'pause') running = false;

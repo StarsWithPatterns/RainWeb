@@ -20,6 +20,7 @@ static partial class Page
     [JSImport("sound", "rainweb")] public static partial void Sound(string commands);
     [JSImport("keepPack", "rainweb")] public static partial void KeepPack(string stamp, [JSMarshalAs<JSType.MemoryView>] Span<byte> pack);
     [JSImport("save", "rainweb")] public static partial void Save(string file, string text);
+    [JSImport("ask", "rainweb")] public static partial void Ask(string what);
     [JSImport("open", "rainweb")] public static partial int Open(int file);
     [JSImport("read", "rainweb")] public static partial void Read([JSMarshalAs<JSType.MemoryView>] Span<byte> into);
 }
@@ -31,6 +32,8 @@ public static class Runner
 
     public static void AddTexture(string path, int w, int h, byte[] rgba) { var t = new Texture2D(w, h); Tex.LoadRaw(t, w, h, rgba); ResourcesP.Textures[path] = t; }
     public static void AddText(string path, string text) => ResourcesP.Texts[path] = text;
+    public static void SetMods(string list) => Plugins.Set(list);
+    public static void News(string text) => AddMods.News = text;
     public static void AddClips(string list) => Sound.AddClips(list);
     public static void AddSave(string file, string text) { if (file.StartsWith("disk/")) disk[file[5..]] = text; else WebSave.Load(file, text); }
     static readonly Dictionary<string, string> disk = new();
@@ -41,6 +44,7 @@ public static class Runner
     {
         Files.SetIndex(list);
         Files.Read = id => { var b = new byte[Page.Open(id)]; if (b.Length > 0) Page.Read(b); return b; };
+        ModdingMenuP.Ask = what => { if (what == "restart") KeepMods(true); Page.Ask(what); };
         WebSave.Keep = Page.Save; Files.Keep = (name, text) => Page.Save("disk/" + name, text);
     }
 
@@ -66,14 +70,15 @@ public static class Runner
         RainWorld.worldVersion = int.Parse(Files.File_ReadAllText(Path.Combine(root, "world", "worldversion.txt")).Trim());
         RainWorld.LoadIndexMapsIntoMemory(RainWorld.worldVersion);
         rw.rewiredDelegateFunc = (_, _) => { };
+        Files.InUse = folder => rw.options.enabledMods.Any(id => Files.FolderOf(id) == folder);
         if (merged != null && packStamp == Files.Stamp()) Files.Rewrite(merged); else merged = null;
         rw.options.lastGameVersion ??= RainWorld.GAME_VERSION_STRING; // without it, the game takes this for an update and switches RainWeb off
-        RainWebMod.Install(); ModManager.RefreshModsLists(rw); ExtEnumInitializer.InitTypes();
+        RainWebMod.Install(); ModManager.RefreshModsLists(rw); ExtEnumInitializer.InitTypes(); Plugins.Start();
         rw.ProcessManagerInitializsation(); rw.started = true; ProcessManager.fontHasBeenLoaded = true; // pop-ups wait for this
         if (ModManager.ActiveMods.Count > 0)
         {
             if (merged == null) { rw.progression ??= new PlayerProgression(rw, true, false); Merge(); rw.progression = null; }
-            rw.LoadModResources(); rw.PreModsInit(); rw.OnModsInit(); rw.PostModsInit(); rw.options.Load(); // names that belong to mods can be read now
+            foreach (var step in new Action[] { rw.LoadModResources, rw.PreModsInit, rw.OnModsInit, rw.PostModsInit }) Plugins.Try(step); rw.options.Load(); // names that belong to mods can be read now
         }
         else { rw.PreModsInit(); rw.PostModsInit(); }
         merged = null; StaticWorld.InitStaticWorld();
@@ -92,9 +97,9 @@ public static class Runner
         rw.ClearTokenCacheInMemory(); foreach (var region in Files.File_ReadAllLines(AssetManager.ResolveFilePath(Path.Combine("World", "regions.txt")))) rw.BuildTokenCache(true, region);
         Files.File_Delete(todo);
     }
-    static void KeepMods()
+    static void KeepMods(bool now = false)
     {
-        var pm = rw.processManager; if (!ModApplyerP.Changed || pm.currentMainLoop is Menu.ModdingMenu || pm.enableModsOnProcessSwitch != null || pm.upcomingProcess != null) return;
+        var pm = rw.processManager; if (!ModApplyerP.Changed || !now && (pm.currentMainLoop is Menu.ModdingMenu || pm.enableModsOnProcessSwitch != null || pm.upcomingProcess != null)) return;
         ModApplyerP.Changed = false; var pack = Files.Written(); if (browser) Page.KeepPack(Files.Stamp(), pack); else KeepPack(Files.Stamp(), pack);
     }
     // Gives the game a save file to work with whenever it starts a new progression.
@@ -111,13 +116,13 @@ public static class Runner
     // LOW, MEDIUM or HIGH, or empty to leave the game's own setting alone.
     public static void Quality(string level) { if (level != "") rw.options.quality = new Options.Quality(level); rw.InitGlobalShaderKeywords(); }
 
-    // An empty name opens the main menu. Otherwise slugcat starts in that room. For testing, "SU_A22@30" makes the rain come in 30 seconds.
+    // "remix" opens the Remix menu. An empty name opens the main menu. Otherwise slugcat starts in that room. For testing, "SU_A22@30" makes the rain come in 30 seconds.
     public static void Start(string room)
     {
         var pm = rw.processManager; rw.setup = RainWorld.LoadSetupValues(true); errors = 0; alive = true; Env.QuitRequested = false;
         rainIn = room.Split('@') is [_, var wait] && int.TryParse(wait, out var n) ? n : -1; room = room.Split('@')[0];
-        var target = room == "" ? ProcessManager.ProcessID.MainMenu : ProcessManager.ProcessID.Game;
-        if (room != "") { pm.menuSetup.startGameCondition = ProcessManager.MenuSetup.StoryGameInitCondition.RegionSelect; pm.menuSetup.regionSelectRoom = room; }
+        var target = room == "" ? ProcessManager.ProcessID.MainMenu : room == "remix" ? ProcessManager.ProcessID.ModdingMenu : ProcessManager.ProcessID.Game;
+        if (target == ProcessManager.ProcessID.Game) { pm.menuSetup.startGameCondition = ProcessManager.MenuSetup.StoryGameInitCondition.RegionSelect; pm.menuSetup.regionSelectRoom = room; }
         else theme = pm.musicPlayer?.song == null; // the title music belongs to the opening credits, which are skipped
         if (pm.dialog != null) pm.StopSideProcess(pm.dialog); // an open pop-up would hold everything up
         if (pm.currentMainLoop != null) { pm.RequestMainProcessSwitch(target, 0f); return; }
@@ -138,7 +143,7 @@ public static class Runner
         Env.Advance((float)Math.Clamp(ms / 1000, 0.001, 0.075));
         if (rainIn >= 0 && rw.processManager.currentMainLoop is RainWorldGame { world.rainCycle: { } cycle }) { cycle.timer = Math.Max(0, cycle.cycleLength - rainIn * 40); rainIn = -1; }
         // Unity logs an error inside an update and carries on with the next one. Do the same.
-        try { ThreadShim.Pump(); KeepSave(); KeepMods(); if (rw.LoadModResourcesCheck) rw.LoadModResources(); ModManager.NonPrepackagedModsInstalled = false; rw.processManager.Update(Env.DeltaTime); RainWebMod.Update(rw); if (theme && rw.processManager.musicPlayer is { } music) { theme = false; music.RequestIntroRollMusic(); } } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
+        try { ThreadShim.Pump(); KeepSave(); KeepMods(); ModManager.NonPrepackagedModsInstalled = false; rw.Update(); Plugins.Update(); RainWebMod.Update(rw); if (theme && rw.processManager.musicPlayer is { } music) { theme = false; music.RequestIntroRollMusic(); } } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
         try { Futile.instance.Update(); Futile.instance.LateUpdate(); Submit(); } catch (Exception e) { if (errors++ < 10) Env.Log("exception", e); }
         if (browser && Sound.Flush() is { } commands) Page.Sound(commands);
         return !Env.QuitRequested;

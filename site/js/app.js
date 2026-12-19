@@ -3,9 +3,10 @@ import { Game, findStreamingAssets } from './gamedata.js';
 import { parseRoom, parseRoomHeader, parseKeyValues, TILE_PX, CAMERA_W, CAMERA_H, FEATURE } from './parsers.js';
 import * as pack from './pack.js';
 import { readZip, gameFiles } from './zip.js';
-import { remove } from './store.js';
+import { remove, get } from './store.js';
+import { addedMods, removeMod } from './mods.js';
 import { Player, collect, toStore, gameCode } from '../game/play.js';
-import { prepared, forget } from '../game/prepare.js';
+import { prepared, forget, modNotes } from '../game/prepare.js';
 import { drawGeometry, drawCameraFrames, fileToImageData, imageDataToCanvas, decodeLevel } from './render.js';
 
 const $ = id => document.getElementById(id);
@@ -529,9 +530,20 @@ els.fit.addEventListener('click', () => current?.kind === 'room' && fitTo(...roo
 // ---- Playing -------------------------------------------------------------------
 
 const player = new Player({
-  panel: $('game'), screen: $('game-screen'), message: $('game-message'), status: $('game-status'), close: $('game-close'), full: $('game-full'),
+  panel: $('game'), screen: $('game-screen'), message: $('game-message'), status: $('game-status'), mod: $('mod-input'), close: $('game-close'), full: $('game-full'),
 });
 player.set(perfNow());
+
+// The mods that were added in the Remix menu.
+async function showMods() {
+  const mods = await addedMods().catch(() => []), notes = modNotes((await get('modded').catch(() => null))?.list ?? ''); $('mods-card').hidden = !mods.length;
+  $('mods').replaceChildren(...mods.map(m => {
+    const li = document.createElement('li'), text = document.createElement('span'), b = document.createElement('button');
+    text.textContent = `${m.name}${m.version ? ` ${m.version}` : ''}${notes.has(m.folder) ? ' (its code cannot run in the browser yet)' : ''}`; b.textContent = 'Remove'; b.setAttribute('aria-label', `Remove ${m.name}`);
+    b.addEventListener('click', async () => { b.disabled = true; player.stop(); await removeMod(m.folder); await showMods(); }); li.append(text, b); return li;
+  }));
+}
+player.changed = showMods; $('game-close').addEventListener('click', showMods); showMods();
 $('play').addEventListener('click', e => {
   e.currentTarget.blur();
   const c = current;

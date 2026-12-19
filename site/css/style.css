@@ -127,6 +127,9 @@ html:has(.game:not([hidden])) { overflow: hidden; }
 .touch-pause { left: 50%; right: auto; bottom: auto; top: 8px; translate: -50%; width: auto; height: auto; padding: 5px 14px; border-radius: 99px; opacity: .7; }
 #game-status { color: #ccc; text-shadow: 0 1px 2px #000; }
 .game-message { position: relative; max-width: 46em; margin: 20px; padding: 14px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+.game-message button { margin-left: 10px; }
+.mods { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.mods li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .game-message.error { color: #ff8a80; }
 
 @media (max-width: 760px) {

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Patch/GamePatcher.cs" />
+    <Compile Include="../Patch/*.cs" />
     <Reference Include="Mono.Cecil"><HintPath>$(GameManaged)/Mono.Cecil.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

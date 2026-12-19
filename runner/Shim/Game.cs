@@ -266,6 +266,20 @@ public static class ModManagerP
     // These watch other people's mods for errors, through hooks that cannot work here.
     public static void WrapModInitHooks() { } public static bool CheckInitIssues(Action<string> report) => false;
 }
+// Unity calls this every frame. Mods may hook it, so the runner goes through it too.
+[Patch("RainWorld")] public static class RainWorldP { public static void Update(RainWorld r) { if (r.LoadModResourcesCheck) r.LoadModResources(); r.processManager.Update(Env.DeltaTime); } }
+[Patch("Menu.ModdingMenu")]
+public static class ModdingMenuP
+{
+    public const string AddZip = "RAINWEB_ADD_MOD"; public static Action<string> Ask = _ => { };
+    // Mods with code only start together with the game. On a computer this button closes it.
+    public static bool Before_Singal(Menu.ModdingMenu m, Menu.MenuObject sender, string message)
+    {
+        if (message == AddZip) { m.PlaySound(SoundID.MENU_Button_Standard_Button_Pressed); Ask("add-mod"); return false; }
+        if (message == "RESTART") { Ask("restart"); return false; }
+        return true;
+    }
+}
 [Patch("ModManager/ModApplyer")] public static class ModApplyerP { public static bool Changed; public static bool Before_Start(object a, bool bad) => Changed = true; }
 [Patch("ProcessManager")]
 public static class ProcessManagerP

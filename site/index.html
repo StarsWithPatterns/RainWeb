@@ -34,6 +34,12 @@
       <p id="loader-status" class="hint" role="status" aria-live="polite" hidden></p>
     </section>
 
+    <section class="card" id="mods-card" hidden>
+      <h2>Added mods</h2>
+      <p class="hint">Turn them on and off in the game's Remix menu.</p>
+      <ul id="mods" class="mods"></ul>
+    </section>
+
     <section class="card">
       <h2>Performance and controls</h2>
       <p class="hint">Try these if the game runs slowly. Changes apply straight away.</p>
@@ -111,6 +117,7 @@
 
   <section id="game" class="game" aria-label="Rain World" hidden>
     <div class="game-actions"><span id="game-status"></span><button id="game-full">Full screen</button><button id="game-close">Back to loader</button></div>
+    <input id="mod-input" type="file" accept=".zip,application/zip" hidden>
     <div id="game-screen"></div>
     <p id="game-message" class="game-message" role="status" aria-live="polite" hidden></p>
   </section>

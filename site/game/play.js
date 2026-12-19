@@ -3,7 +3,8 @@
 import { Mixer } from './mixer.js';
 import { BUNDLES } from './sounds.js';
 import { get, getAll, put } from '../js/store.js';
-import { prepared, forget } from './prepare.js';
+import { prepared, forget, withMods, modNotes } from './prepare.js';
+import { addZip, addedMods, modFiles, modCode, news } from '../js/mods.js';
 import { Touch, taps } from './touch.js';
 
 const WIDTH = 1366, HEIGHT = 768;
@@ -62,7 +63,8 @@ export function toStore({ dlls, files, data, bundles, player }) {
 
 export class Player {
   constructor(els) {
-    this.els = els; this.worker = null; this.mixer = null; this.ready = false; this.root = null;
+    this.els = els; this.worker = null; this.mixer = null; this.ready = false; this.root = null; this.writes = new Set();
+    els.mod.addEventListener('change', () => { const f = els.mod.files?.[0]; els.mod.value = ''; if (f) this.addMod(f); });
     this.touch = new Touch(els.panel, (code, down) => this.post({ type: 'key', code, down }));
     this.tap = taps(m => this.post({ type: 'mouse', wheel: 0, ...m }));
     addEventListener('keydown', e => this.key(e, true));
@@ -94,8 +96,26 @@ export class Player {
   // { scale, fps, quality, sharp }. Can change while the game runs.
   set(settings) { this.settings = settings; this.els.screen.classList.toggle('sharp', settings.sharp); this.touch.show(settings.touch ?? 'auto'); this.post({ type: 'settings', settings }); }
 
-  // room: where to start, or an empty string for the main menu.
-  async play(root, sa, saPath, room = '', again = false) {
+  // Keeps something in the browser. A restart waits for it, so that nothing is lost.
+  keep(key, value, what) { const p = put(key, value).catch(e => console.warn(`could not keep ${what}`, e)).finally(() => this.writes.delete(p)); this.writes.add(p); }
+  pickMod() {
+    // Browsers only open a file picker right after a click. When that took too long, ask for another one.
+    if (!navigator.userActivation || navigator.userActivation.isActive) { this.els.mod.click(); return; }
+    const b = document.createElement('button'); b.textContent = 'Choose the zip file'; b.className = 'primary'; b.addEventListener('click', () => { this.say(''); this.els.mod.click(); });
+    this.say('Choose the zip of the mod. '); this.els.message.append(b);
+  }
+  async addMod(file) {
+    const last = this.last; this.say('Unpacking the mod…');
+    try {
+      const added = await addZip(file, p => this.say(`Unpacking the mod… ${Math.round(p * 100)}%`)); this.changed?.();
+      if (this.last !== last || !this.open) return; await this.restart('remix', added);
+    } catch (e) { console.error(e); this.say(''); this.post({ type: 'news', text: e.message }); }
+  }
+  // Mods are only read when the game starts.
+  async restart(room, added) { const [root, sa, saPath] = this.last; this.stop(); this.say('Starting the game again…'); await Promise.all(this.writes); if (this.open) await this.play(root, sa, saPath, room, { added }); }
+
+  // room: where to start, "remix" for the Remix menu, or an empty string for the main menu.
+  async play(root, sa, saPath, room = '', { again = false, added = null } = {}) {
     this.els.panel.hidden = false;
     // Getting the game code ready takes a while, so a game that is already loaded is kept.
     if (this.worker && this.ready && this.root === root) { this.mixer.resume(); this.post({ type: 'start', room }); return; }
@@ -106,7 +126,10 @@ export class Player {
     try {
       const { player, bundles, dlls, ...got } = await collect(root, sa, saPath, n => this.say(`Finding the game files… ${n}`));
       const slow = setTimeout(() => { if (this.run === run) this.say('Preparing the game code. This is only needed once and takes about 10 seconds…'); }, 700);
-      const code = await prepared(dlls).finally(() => clearTimeout(slow)); if (this.run !== run) return; this.say('Starting .NET…');
+      const plain = await prepared(dlls).finally(() => clearTimeout(slow)); if (this.run !== run) return;
+      const extra = await addedMods().catch(e => { console.warn('could not read the added mods', e); return []; }), own = extra.flatMap(modCode); got.files.push(...extra.flatMap(modFiles));
+      if (own.length) this.say('Preparing the code of your mods…');
+      const code = await withMods(plain, dlls, own); if (this.run !== run) return; this.say('Starting .NET…');
       const mods = await get('mods').catch(() => null);
       const saves = (await getAll('save:').catch(() => [])).map(([k, v]) => [k.slice(5), v]);
       if (this.run !== run) return;
@@ -117,17 +140,18 @@ export class Player {
       this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.root = root;
       this.worker.onmessage = ({ data: m }) => this.heard(m);
       this.worker.onerror = e => this.say(`The game could not start: ${e.message ?? 'unknown error'}`, true);
-      this.worker.postMessage({ type: 'load', canvas: off, room, bundles, saves, mods, settings: this.settings, code, again, ...got }, [off]);
+      this.worker.postMessage({ type: 'load', canvas: off, room, bundles, saves, mods, settings: this.settings, code, again, news: added ? news(added, extra, modNotes(code.list)) : '', ...got }, [off]);
     } catch (e) { console.error(e); sound.close(); this.say(e.message, true); }
   }
   heard(m) {
     if (m.type === 'progress') this.say(m.text);
     else if (m.type === 'sound') this.mixer?.run(m.text);
-    else if (m.type === 'save') put(`save:${m.file}`, m.text).catch(e => console.warn('could not keep the save', e));
-    else if (m.type === 'mods') put('mods', { stamp: m.stamp, pack: m.pack }).catch(e => console.warn('could not keep the combined mods', e));
+    else if (m.type === 'save') this.keep(`save:${m.file}`, m.text, 'the save');
+    else if (m.type === 'mods') this.keep('mods', { stamp: m.stamp, pack: m.pack }, 'the combined mods');
+    else if (m.type === 'ask') { if (m.what === 'add-mod') this.pickMod(); else if (m.what === 'restart') this.restart(''); }
     else if (m.type === 'playing') { this.ready = true; this.say(''); if (!this.open || document.hidden) this.sleep(true); }
     // The site was updated since the code was prepared, so do that again.
-    else if (m.type === 'stale') { const last = this.last; this.stop(); this.say('The site was updated. Preparing the game code again…'); forget().then(() => { if (this.open) this.play(...last, true); }); }
+    else if (m.type === 'stale') { const last = this.last; this.stop(); this.say('The site was updated. Preparing the game code again…'); forget().then(() => { if (this.open) this.play(...last, { again: true }); }); }
     else if (m.type === 'quit') this.close();
     else if (m.type === 'error') { if (!this.ready) forget(); // in case what was kept is the problem
       this.say(`The game stopped: ${m.text}`, true); this.mixer?.close(); this.mixer = null; this.worker?.terminate(); this.worker = null; this.ready = false; }

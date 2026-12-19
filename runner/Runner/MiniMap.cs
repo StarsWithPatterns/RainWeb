@@ -21,6 +21,8 @@ public static class RainWebMod
     public static void Update(RainWorld rw)
     {
         var at = rw.processManager.currentMainLoop; Jukebox.Update(rw);
+        if (at is Menu.ModdingMenu r && !ReferenceEquals(menu, r)) { menu = r; AddMods.Open(r); }
+        if (at is Menu.ModdingMenu open) AddMods.Update(open);
         if (at is Menu.MainMenu m && !ReferenceEquals(menu, m)) { menu = m; if (On) Jukebox.AddButton(m); }
         if (at is RainWorldGame g && On) { if (map == null || map.Game != g) { map?.Remove(); map = new MiniMap(g); } map.Update(); }
         else if (map != null) { map.Remove(); map = null; }

@@ -11,6 +11,7 @@ rm -rf patched opened
 "$dotnet" PatchCli/bin/Release/net10.0/PatchCli.dll "$RW_MANAGED" open opened
 "$dotnet" build Shim -c Release -v q
 "$dotnet" PatchCli/bin/Release/net10.0/PatchCli.dll "$RW_MANAGED" Shim/bin/Release/net10.0/Shim.dll patched
+"$dotnet" build BepInEx -c Release -v q
 "$dotnet" build Runner -c Release -v q
 rm -rf out && "$dotnet" publish Host -c Release -v q -o out
 rm -rf ../site/game/runtime && mkdir -p ../site/game/runtime

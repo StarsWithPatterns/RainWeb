@@ -71,6 +71,22 @@ public static class GamePatcher
         Unused = patches.Values.SelectMany(p => p.Methods).Where(x => x.IsPublic && !x.IsConstructor && !used.Contains(x.FullName)).Select(x => x.FullName).ToArray();
     }
 
+    // Prepares the code of added mods, and changes the already prepared game so that they can hook into it.
+    // get also knows the prepared game. mods: "folder/file.dll" and its bytes. Gives one line per mod: folder, its assemblies, why its code is left out.
+    public static string RunMods(Func<string, byte[]> get, byte[] shimBytes, (string name, byte[] dll)[] mods, Action<string, byte[]> done)
+    {
+        var resolver = new Resolver(get); ModuleDefinition Read(byte[] b) => ModuleDefinition.ReadModule(new MemoryStream(b), new ReaderParameters { AssemblyResolver = resolver, InMemory = true });
+        var shim = Read(shimBytes); var game = resolver.Resolve(new AssemblyNameReference("Assembly-CSharp", null)).MainModule; var p = new ModPatcher(mods, resolver, game);
+        var threads = shim.Types.First(t => t.Name == "ThreadShim"); var files = shim.Types.First(t => t.Name == "Files");
+        var made = p.Mods((m, me) => { Redirect(m, me, threads); RedirectFiles(m, me, files); });
+        if (made.Count > 0)
+        {
+            done("HOOKS-Assembly-CSharp", p.MakeHooks(shim, resolver)); p.PatchGame(game); var o = new MemoryStream(); game.Write(o); done("Assembly-CSharp", o.ToArray());
+            foreach (var g in made.GroupBy(m => m.assembly)) done(g.Key, g.First().dll); // the same library may come with several mods
+        }
+        return string.Join('\n', mods.Select(m => m.name.Split('/')[0]).Distinct().Select(f => $"{f}\t{string.Join(',', made.Where(m => m.folder == f).Select(m => m.assembly))}\t{string.Join(", ", p.Notes.GetValueOrDefault(f) ?? [])}"));
+    }
+
     static void Open1(TypeDefinition t)
     {
         if (t.IsNested) t.IsNestedPublic = true; else t.IsPublic = true;
@@ -142,6 +158,7 @@ public static class GamePatcher
     {
         foreach (var i in me.Body.Instructions)
             if (i.OpCode == OpCodes.Newobj && i.Operand is MethodReference { DeclaringType.FullName: "System.IO.DirectoryInfo" }) { i.OpCode = OpCodes.Call; i.Operand = m.ImportReference(files.Methods.First(x => x.Name == "DirectoryInfo_New")); }
+            else if (i.Operand is MethodReference { Name: "get_Location", DeclaringType.FullName: "System.Reflection.Assembly" }) { i.OpCode = OpCodes.Call; i.Operand = m.ImportReference(files.Methods.First(x => x.Name == "Assembly_Location")); }
             else if (i.Operand is MethodReference q && (q.DeclaringType.FullName is "System.IO.File" or "System.IO.Directory" or "System.Security.Cryptography.MD5"))
             {
                 var s = files.Methods.FirstOrDefault(x => x.Name == q.DeclaringType.Name + "_" + q.Name && x.Parameters.Count == q.Parameters.Count && x.Parameters.Zip(q.Parameters).All(z => z.First.ParameterType.FullName == z.Second.ParameterType.FullName));

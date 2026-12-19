@@ -4,6 +4,7 @@
     <EmbeddedResource Include="RainWebMod/modinfo.json" LogicalName="modinfo.json" />
     <EmbeddedResource Include="RainWebMod/thumbnail.png" LogicalName="thumbnail.png" />
     <Reference Include="$(Patched)/*.dll" Private="false" />
+    <Reference Include="../BepInEx/bin/Release/net10.0/BepInEx.dll" Private="false" />
     <Reference Include="../Shim/bin/Release/net10.0/Shim.dll" Private="false" />
   </ItemGroup>
 </Project>

@@ -133,12 +133,14 @@ public static class GameObjectP
         var i = Of(g); if (i.T is null) { i.T = (Transform)Make(typeof(Transform)); Attach(g, i.T); }
         return i.T;
     }
+    public static Action<Component> Added; // lets the runner look after the parts that mods make
     public static Component AddComponent(GameObject g, Type t)
     {
         var c = Make(t); Attach(g, c);
 // Unity calls Awake even when it is private to a base class
         for (var b = t; c is MonoBehaviour && b != null; b = b.BaseType)
             if (b.GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly, Type.EmptyTypes) is { } awake) { awake.Invoke(c, null); break; }
+        if (c is MonoBehaviour) Added?.Invoke(c);
         return c;
     }
     public static T AddComponent<T>(GameObject g) => (T)(object)AddComponent(g, typeof(T));

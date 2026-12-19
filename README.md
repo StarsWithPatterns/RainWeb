@@ -10,6 +10,8 @@ Plays **your own** copy of Rain World in the browser, and includes a viewer for 
 The first time, the site also copies the files the game needs (about 3.3 GB, or 5.6 GB with Downpour) into the browser's private storage, so you only choose them once. You can play while a folder copies. A zip has to finish unpacking first. **Remove saved game files** deletes the copy. If the browser has too little free space, the game still plays but a folder must be chosen again next time. Choose the files again after a game update. Dropping the folder or the zip on the page also works.
 
 - **Downpour, Remix and Dev Tools:** open **Remix** in the main menu, tick what you want and apply. The game combines the files of the chosen mods once, which takes about 15 seconds, and remembers the result. Downpour needs to be part of your own copy. With Dev Tools on, press O in a room to turn it on and H to open it.
+- **Mods from Steam:** open **Remix** and press **ADD MOD AS ZIP** at the top left. Choose a zip of the mod's folder, the one with `modinfo.json` in it. Steam keeps them in `steamapps/workshop/content/312520`, in folders named by number. The game starts again by itself, then tick the mod and apply. Mods are kept in this browser and are listed on the page, where they can be removed.
+- **Which mods work:** rooms, regions, art, sounds and text, and mods whose code uses plain `On.` hooks. The site says so when the code of a mod cannot run. That goes for mods that use `IL.` hooks, Harmony or their own `Hook` objects, and for packs that need such a mod. Large code mods may still misbehave.
 - **Keys:** arrows or WASD to move, Z or Space to jump and select, X to throw, Shift or C to pick up and eat, M for the map, Esc to pause. The mouse works in menus. Change keys under **Options**, then **Input Settings**.
 - **Touch screens** get on-screen buttons while slugcat is on screen. Menus are tapped. The page has a setting to turn them on or off.
 - **RainWeb** is an extra entry in the Remix menu. It adds a mini map with shelters, gates and where each gate leads (N or a click changes its size), and a player for the game's songs and threat music in the main menu under Options.
@@ -20,7 +22,7 @@ The first time, the site also copies the files the game needs (about 3.3 GB, or 
 What is missing so far:
 
 - Effects that draw into their own hidden picture first are left out, such as snow cover and blizzards in Downpour.
-- The Watcher and Workshop mods are not loaded. Gamepads are not supported, so local co-op is not either.
+- The Watcher is not loaded, and not every mod with code works. Gamepads are not supported, so local co-op is not either.
 - Changes made to rooms in Dev Tools last until the page is reloaded.
 - Crowded rooms may run slowly. Try the **Performance** settings on the page. See also the [speed test](docs/speed-test.md).
 
@@ -72,9 +74,10 @@ node --test tests/*.test.mjs
 | --- | --- |
 | `site/game/` | The game screen, the worker that runs the game, the WebGL renderer, the shader translator (`shaderlab.js`, `hlsl.js`), the sound mixer and the readers for Unity's packed files |
 | `site/game/runtime/` | Built output: the .NET runtime plus the runner. It contains no game code |
-| `runner/Patch` | Prepares the player's DLLs in their browser (see `site/game/prepare.js`): native Unity calls and file access get stand-ins, and worker threads take turns |
+| `runner/Patch` | Prepares the player's DLLs in their browser (see `site/game/prepare.js`): native Unity calls and file access get stand-ins, and worker threads take turns. `ModPatcher.cs` gives the game's methods that added mods want to hook a place for it, and makes the `On.` classes for them |
+| `runner/BepInEx` | A small stand-in for the mod loader that mods are written for |
 | `runner/Shim` | The stand-ins for Unity, files, sound, fonts, input, saves and Steam |
-| `runner/Runner` | Holds the RainWeb Remix entry (`MiniMap.cs`, `Jukebox.cs`, `Threat.cs`), starts the game at its main menu, advances it, and passes sprite batches and sounds to the page |
+| `runner/Runner` | Holds the RainWeb Remix entry (`MiniMap.cs`, `Jukebox.cs`, `Threat.cs`), starts the code of added mods (`Plugins.cs`), starts the game at its main menu, advances it, and passes sprite batches and sounds to the page |
 | `runner/Host` | The program that starts in the browser and loads the rest |
 
 After changing anything in `runner/`, rebuild with the .NET 10 SDK and your own copy of the game, then commit `site/game/runtime`:
