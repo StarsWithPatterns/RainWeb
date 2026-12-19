@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RainWeb · Room viewer</title>
+  <meta name="description" content="Browse the regions and rooms of your own Rain World install, entirely in your browser.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>RainWeb <span class="tag">room viewer · proof of concept</span></h1>
+    <div class="topbar-actions">
+      <span id="status" class="status" role="status" aria-live="polite"></span>
+      <button id="change-folder" class="ghost" hidden>Change folder</button>
+    </div>
+  </header>
+
+  <main id="welcome" class="welcome">
+    <section class="card">
+      <h2>Open your Rain World folder</h2>
+      <p>RainWeb reads the game files from your own copy of Rain World. Nothing is uploaded: the files are read by this page on your computer and never leave it.</p>
+      <div class="pick">
+        <button id="pick-dir" class="primary">Choose game folder</button>
+        <label class="primary-alt">
+          <input id="pick-input" type="file" webkitdirectory directory multiple hidden>
+          <span>Choose folder (upload dialog)</span>
+        </label>
+      </div>
+      <div id="drop" class="drop">or drop the folder here</div>
+      <details>
+        <summary>Where is my game folder?</summary>
+        <ul>
+          <li><b>Steam on Windows:</b> in Steam, right-click Rain World, then Manage, then Browse local files. Usually <code>C:\Program Files (x86)\Steam\steamapps\common\Rain World</code>.</li>
+          <li><b>Steam on Linux:</b> <code>~/.local/share/Steam/steamapps/common/Rain World</code></li>
+          <li><b>macOS:</b> pick the folder that contains <code>Rain World.app</code>, or the app's <code>Contents</code> folder.</li>
+        </ul>
+        <p>Picking <code>RainWorld_Data/StreamingAssets</code> directly is fastest. The "upload dialog" button works in every browser but makes the browser list every file in the folder first, which can take a moment. Your browser may say "upload" here, but the files are only read locally.</p>
+      </details>
+      <p class="fineprint">RainWeb is a fan-made tool. It does not include any Rain World files. Rain World is by Videocult.</p>
+    </section>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <aside class="sidebar">
+      <label class="search">
+        <span class="sr">Filter regions and rooms</span>
+        <input id="filter" type="search" placeholder="Filter regions or rooms">
+      </label>
+      <nav id="regions" class="regions" aria-label="Regions"></nav>
+    </aside>
+
+    <section class="viewer">
+      <div class="viewer-head">
+        <div>
+          <h2 id="view-title">Pick a region</h2>
+          <div id="view-sub" class="sub"></div>
+        </div>
+        <div id="room-controls" class="controls" hidden>
+          <label>Art
+            <select id="art-mode">
+              <option value="palette">Palette (approx.)</option>
+              <option value="depth">Depth</option>
+              <option value="raw">Raw data</option>
+              <option value="none">Off</option>
+            </select>
+          </label>
+          <label>Palette <input id="palette-num" type="number" min="0" step="1" style="width:4.5em"></label>
+          <label><input id="rain" type="checkbox"> Rain</label>
+          <label><input id="show-geo" type="checkbox" checked> Geometry</label>
+          <label><input id="show-cams" type="checkbox"> Cameras</label>
+          <button id="fit" class="ghost">Fit</button>
+        </div>
+        <div id="map-controls" class="controls" hidden>
+          <label>Layout
+            <select id="map-mode">
+              <option value="dev">Dev map</option>
+              <option value="canvas">Map canvas</option>
+              <option value="grid">Grid</option>
+            </select>
+          </label>
+          <label>Room scale <input id="map-scale" type="range" min="0.1" max="3" step="0.05" value="1"></label>
+          <button id="map-fit" class="ghost">Fit</button>
+        </div>
+      </div>
+      <div id="stage" class="stage">
+        <canvas id="canvas"></canvas>
+        <div id="hover" class="hover" hidden></div>
+      </div>
+      <div id="room-info" class="room-info"></div>
+    </section>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

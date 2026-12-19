@@ -1,0 +1,13 @@
+# Never commit Rain World game files. The site reads them from the player's own install.
+RainWorld_Data/
+StreamingAssets/
+*-rooms/
+world_*.txt
+palette*.png
+*.dll
+*.assets
+*.bundle
+
+node_modules/
+.DS_Store
+test-results/

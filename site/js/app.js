@@ -1,0 +1,653 @@
+import { VFS } from './vfs.js';
+import { Game } from './gamedata.js';
+import { parseRoom, parseRoomHeader, parseKeyValues, TILE_PX, CAMERA_W, CAMERA_H, FEATURE } from './parsers.js';
+import { drawGeometry, drawCameraFrames, fileToImageData, imageDataToCanvas, decodeLevel } from './render.js';
+
+const $ = id => document.getElementById(id);
+const els = {
+  status: $('status'), welcome: $('welcome'), app: $('app'), regions: $('regions'),
+  filter: $('filter'), title: $('view-title'), sub: $('view-sub'), stage: $('stage'),
+  canvas: $('canvas'), hover: $('hover'), info: $('room-info'),
+  roomControls: $('room-controls'), mapControls: $('map-controls'),
+  artMode: $('art-mode'), paletteNum: $('palette-num'), rain: $('rain'),
+  showGeo: $('show-geo'), showCams: $('show-cams'), fit: $('fit'),
+  mapMode: $('map-mode'), mapScale: $('map-scale'), mapFit: $('map-fit'),
+  changeFolder: $('change-folder'),
+};
+
+let game = null;
+const regionCache = new Map(); // acronym -> loaded region
+let current = null;            // { kind: 'room' | 'map', ... }
+
+function setStatus(msg, isError = false) {
+  els.status.textContent = msg || '';
+  els.status.classList.toggle('error', isError);
+}
+
+// ---- Opening the folder --------------------------------------------------
+
+async function openVfs(vfs) {
+  setStatus('Reading folder…');
+  try {
+    game = await Game.load(vfs, setStatus);
+  } catch (err) {
+    console.error(err);
+    setStatus(err.message, true);
+    return;
+  }
+  regionCache.clear();
+  els.welcome.hidden = true;
+  els.app.hidden = false;
+  els.changeFolder.hidden = false;
+  const rooms = game.roomIndex.size;
+  setStatus(`${game.regions.size} regions, ${rooms} rooms, ${game.sources.length} source${game.sources.length === 1 ? '' : 's'}`);
+  buildRegionList();
+  resizeCanvas();
+  showEmpty();
+}
+
+$('pick-dir').addEventListener('click', async () => {
+  if (!window.showDirectoryPicker) {
+    // Fall back to the input picker in browsers without the File System Access API.
+    $('pick-input').click();
+    return;
+  }
+  try {
+    const handle = await window.showDirectoryPicker({ id: 'rainworld', mode: 'read' });
+    await openVfs(VFS.fromHandle(handle));
+  } catch (err) {
+    if (err.name !== 'AbortError') setStatus(err.message, true);
+  }
+});
+
+$('pick-input').addEventListener('change', e => {
+  const files = e.target.files;
+  if (files && files.length) openVfs(VFS.fromFileList(files));
+});
+
+els.changeFolder.addEventListener('click', () => {
+  els.app.hidden = true;
+  els.welcome.hidden = false;
+  els.changeFolder.hidden = true;
+  setStatus('');
+});
+
+// Drag and drop a folder.
+const drop = $('drop');
+document.addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('dragging'); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+document.addEventListener('drop', async e => {
+  e.preventDefault();
+  document.body.classList.remove('dragging');
+  const item = [...(e.dataTransfer?.items || [])].find(i => i.kind === 'file');
+  if (!item) return;
+  try {
+    if (item.getAsFileSystemHandle) {
+      const h = await item.getAsFileSystemHandle();
+      if (h && h.kind === 'directory') return openVfs(VFS.fromHandle(h));
+    }
+    const entry = item.webkitGetAsEntry && item.webkitGetAsEntry();
+    if (entry && entry.isDirectory) return openVfs(VFS.fromEntry(entry));
+    setStatus('Drop a folder, not a file.', true);
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+});
+void drop;
+
+// ---- Sidebar ---------------------------------------------------------------
+
+function buildRegionList() {
+  els.regions.textContent = '';
+  const sorted = [...game.regions.values()].sort((a, b) => a.acronym.localeCompare(b.acronym));
+  for (const region of sorted) {
+    const wrap = document.createElement('div');
+    wrap.className = 'region';
+    wrap.dataset.acr = region.acronym;
+    const btn = document.createElement('button');
+    const label = document.createElement('span');
+    const acr = document.createElement('span');
+    acr.className = 'acr';
+    acr.textContent = region.acronym;
+    const name = document.createElement('span');
+    name.className = 'name';
+    name.textContent = region.displayName || '';
+    label.append(acr, name);
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = region.variants.length > 1 ? `${region.variants.length} versions` : '';
+    btn.append(label, count);
+    btn.addEventListener('click', () => toggleRegion(wrap, region.acronym));
+    wrap.append(btn);
+    els.regions.append(wrap);
+  }
+  // Fetch display names in the background.
+  (async () => {
+    for (const region of sorted) {
+      try {
+        const loaded = await getRegion(region.acronym);
+        const nameEl = els.regions.querySelector(`.region[data-acr="${CSS.escape(region.acronym)}"] .name`);
+        if (nameEl && loaded.displayName) nameEl.textContent = loaded.displayName;
+      } catch { /* shown when opened */ }
+    }
+  })();
+}
+
+async function getRegion(acr) {
+  if (!regionCache.has(acr)) regionCache.set(acr, game.loadRegion(acr));
+  return regionCache.get(acr);
+}
+
+async function toggleRegion(wrap, acr) {
+  const open = wrap.classList.toggle('open');
+  wrap.querySelector('.rooms')?.remove();
+  if (!open) return;
+  let region;
+  try {
+    region = await getRegion(acr);
+  } catch (err) {
+    setStatus(`Could not read ${acr}: ${err.message}`, true);
+    return;
+  }
+  const ul = document.createElement('ul');
+  ul.className = 'rooms';
+  const mapLi = document.createElement('li');
+  const mapBtn = document.createElement('button');
+  mapBtn.textContent = 'Region map';
+  mapBtn.style.color = 'var(--accent-2)';
+  mapBtn.addEventListener('click', () => showMap(acr));
+  mapLi.append(mapBtn);
+  ul.append(mapLi);
+  for (const room of [...region.world.rooms].sort((a, b) => a.name.localeCompare(b.name))) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.dataset.room = room.name.toUpperCase();
+    const n = document.createElement('span');
+    n.textContent = room.name;
+    b.append(n);
+    for (const tag of room.tags) {
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = tag.toLowerCase();
+      b.append(badge);
+    }
+    if (!game.roomEntries(room.name).length) b.classList.add('missing');
+    b.addEventListener('click', () => showRoom(room.name, acr));
+    li.append(b);
+    ul.append(li);
+  }
+  wrap.append(ul);
+  applyFilter();
+  showMap(acr);
+}
+
+els.filter.addEventListener('input', applyFilter);
+function applyFilter() {
+  const q = els.filter.value.trim().toUpperCase();
+  for (const wrap of els.regions.children) {
+    const acr = wrap.dataset.acr;
+    const name = (wrap.querySelector('.name')?.textContent || '').toUpperCase();
+    const regionHit = !q || acr.includes(q) || name.includes(q);
+    let roomHit = false;
+    for (const b of wrap.querySelectorAll('.rooms button[data-room]')) {
+      const hit = !q || regionHit || b.dataset.room.includes(q);
+      b.parentElement.hidden = !hit;
+      roomHit ||= q && b.dataset.room.includes(q);
+    }
+    wrap.hidden = !(regionHit || roomHit || (q && game.regions.get(acr) && regionHasRoom(acr, q)));
+  }
+}
+function regionHasRoom(acr, q) {
+  const r = regionCache.get(acr);
+  return r && r.__rooms ? r.__rooms.some(n => n.includes(q)) : false;
+}
+
+function markActiveRoom(name) {
+  for (const b of els.regions.querySelectorAll('.rooms button.active')) b.classList.remove('active');
+  const b = els.regions.querySelector(`.rooms button[data-room="${CSS.escape(name.toUpperCase())}"]`);
+  if (b) { b.classList.add('active'); b.scrollIntoView({ block: 'nearest' }); }
+}
+
+// ---- Viewport (pan and zoom) --------------------------------------------------
+
+const view = { x: 0, y: 0, scale: 1 };
+const ctx = els.canvas.getContext('2d');
+
+function resizeCanvas() {
+  const r = els.stage.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  els.canvas.width = Math.max(1, Math.round(r.width * dpr));
+  els.canvas.height = Math.max(1, Math.round(r.height * dpr));
+  redraw();
+}
+new ResizeObserver(resizeCanvas).observe(els.stage);
+
+function fitTo(w, h, pad = 20) {
+  const r = els.stage.getBoundingClientRect();
+  const s = Math.min((r.width - pad * 2) / w, (r.height - pad * 2) / h);
+  view.scale = s > 0 && isFinite(s) ? s : 1;
+  view.x = (r.width - w * view.scale) / 2;
+  view.y = (r.height - h * view.scale) / 2;
+  redraw();
+}
+
+function screenToWorld(sx, sy) {
+  return { x: (sx - view.x) / view.scale, y: (sy - view.y) / view.scale };
+}
+
+let drag = null;
+els.stage.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+  els.stage.setPointerCapture(e.pointerId);
+  els.stage.classList.add('dragging');
+});
+els.stage.addEventListener('pointermove', e => {
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    view.x = drag.vx + dx;
+    view.y = drag.vy + dy;
+    redraw();
+  }
+  onHover(e);
+});
+els.stage.addEventListener('pointerup', e => {
+  els.stage.classList.remove('dragging');
+  const wasClick = drag && !drag.moved;
+  drag = null;
+  if (wasClick) onClick(e);
+});
+els.stage.addEventListener('pointerleave', () => { els.hover.hidden = true; });
+els.stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r = els.stage.getBoundingClientRect();
+  const sx = e.clientX - r.left, sy = e.clientY - r.top;
+  const before = screenToWorld(sx, sy);
+  const factor = Math.exp(-e.deltaY * 0.0015);
+  view.scale = Math.min(40, Math.max(0.01, view.scale * factor));
+  view.x = sx - before.x * view.scale;
+  view.y = sy - before.y * view.scale;
+  redraw();
+}, { passive: false });
+
+function redraw() {
+  const dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, els.canvas.width, els.canvas.height);
+  if (!current) return;
+  ctx.setTransform(dpr * view.scale, 0, 0, dpr * view.scale, dpr * view.x, dpr * view.y);
+  ctx.imageSmoothingEnabled = view.scale < 1;
+  if (current.kind === 'room') drawRoomScene();
+  else if (current.kind === 'map') drawMapScene();
+}
+
+function showEmpty() {
+  current = null;
+  els.title.textContent = 'Pick a region';
+  els.sub.textContent = 'Choose a region on the left to see its map and rooms.';
+  els.roomControls.hidden = true;
+  els.mapControls.hidden = true;
+  els.info.textContent = '';
+  redraw();
+}
+
+// ---- Room view -----------------------------------------------------------------
+
+let roomToken = 0;
+
+async function showRoom(name, regionAcr, variantIndex = 0) {
+  const token = ++roomToken;
+  const entries = game.roomEntries(name);
+  markActiveRoom(name);
+  els.mapControls.hidden = true;
+  els.roomControls.hidden = false;
+  els.title.textContent = name;
+  if (!entries.length) {
+    current = null;
+    redraw();
+    els.sub.textContent = '';
+    els.info.textContent = `No room file named ${name}.txt was found in this install.`;
+    return;
+  }
+  const entry = entries[Math.min(variantIndex, entries.length - 1)];
+  els.sub.textContent = `${entry.dirLabel}/${entry.file}`;
+  setStatus(`Loading ${name}…`);
+
+  let room;
+  try {
+    room = parseRoom(await entry.dir.readText(entry.file));
+  } catch (err) {
+    setStatus(`${name}: ${err.message}`, true);
+    return;
+  }
+  let settings = {};
+  if (entry.settings) {
+    try { settings = parseKeyValues(await entry.dir.readText(entry.settings)); } catch { /* optional */ }
+  }
+  const region = regionAcr ? await getRegion(regionAcr).catch(() => null) : null;
+  const paletteNum = parseInt(settings.Palette ?? region?.properties?.Palette ?? '0', 10) || 0;
+
+  const images = [];
+  for (const imgName of entry.images) {
+    try {
+      images.push(await fileToImageData(await entry.dir.getFile(imgName)));
+    } catch (err) {
+      images.push(null);
+      console.warn('Could not read', imgName, err);
+    }
+  }
+  if (token !== roomToken) return;
+
+  current = {
+    kind: 'room', name, regionAcr, entry, entries, variantIndex, room, settings, images,
+    defaultPalette: paletteNum, palette: null, paletteNum: null, art: [], artKey: '',
+  };
+  els.paletteNum.value = paletteNum;
+  await rebuildArt();
+  if (token !== roomToken) return;
+  fitTo(...roomBounds(room));
+  setStatus('');
+  renderRoomInfo();
+}
+
+function roomBounds(room) {
+  let minX = 0, minY = 0, maxX = room.width * TILE_PX, maxY = room.height * TILE_PX;
+  if (els.artMode.value !== 'none') {
+    for (const c of room.cameras) {
+      minX = Math.min(minX, c.x); minY = Math.min(minY, c.y);
+      maxX = Math.max(maxX, c.x + CAMERA_W); maxY = Math.max(maxY, c.y + CAMERA_H);
+    }
+  }
+  current && (current.bounds = { minX, minY });
+  return [maxX - minX, maxY - minY];
+}
+
+async function rebuildArt() {
+  const c = current;
+  if (!c || c.kind !== 'room') return;
+  const mode = els.artMode.value;
+  const pnum = parseInt(els.paletteNum.value, 10);
+  const key = `${mode}|${pnum}|${els.rain.checked}`;
+  if (c.artKey === key) return;
+  if (mode === 'palette' && c.paletteNum !== pnum) {
+    c.paletteNum = pnum;
+    const f = await game.loadPalette(pnum).catch(() => null);
+    c.palette = f ? await fileToImageData(f).catch(() => null) : null;
+  }
+  c.art = c.images.map(img => {
+    if (!img || mode === 'none') return null;
+    if (mode === 'raw') return imageDataToCanvas(img);
+    return imageDataToCanvas(decodeLevel(img, c.palette, { mode, rain: els.rain.checked }));
+  });
+  c.artKey = key;
+  c.geoCanvas = null;
+}
+
+function drawRoomScene() {
+  const c = current;
+  const { room } = c;
+  const b = c.bounds || { minX: 0, minY: 0 };
+  ctx.translate(-b.minX, -b.minY);
+  // Background behind the room area
+  ctx.fillStyle = '#101318';
+  ctx.fillRect(0, 0, room.width * TILE_PX, room.height * TILE_PX);
+  if (els.artMode.value !== 'none') {
+    room.cameras.forEach((cam, i) => {
+      const art = c.art[i];
+      if (art) ctx.drawImage(art, cam.x, cam.y, CAMERA_W, CAMERA_H);
+    });
+  }
+  if (els.showGeo.checked) {
+    if (!c.geoCanvas) {
+      const g = document.createElement('canvas');
+      g.width = room.width * TILE_PX;
+      g.height = room.height * TILE_PX;
+      const gctx = g.getContext('2d');
+      drawGeometry(gctx, room);
+      c.geoCanvas = g;
+    }
+    ctx.globalAlpha = els.artMode.value === 'none' ? 1 : 0.75;
+    ctx.drawImage(c.geoCanvas, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+  ctx.strokeStyle = 'rgba(232,176,74,0.6)';
+  ctx.lineWidth = 2 / view.scale;
+  ctx.strokeRect(0, 0, room.width * TILE_PX, room.height * TILE_PX);
+  if (els.showCams.checked) drawCameraFrames(ctx, room);
+}
+
+function renderRoomInfo() {
+  const c = current;
+  const { room, entries, regionAcr } = c;
+  els.info.textContent = '';
+  const parts = [
+    `${room.width}×${room.height} tiles`,
+    `${room.cameras.length} camera${room.cameras.length === 1 ? '' : 's'}`,
+    `${c.images.filter(Boolean).length} image${c.images.length === 1 ? '' : 's'}`,
+    room.waterLevel >= 0 ? `water at ${room.waterLevel}` : 'no water',
+    `palette ${c.defaultPalette}`,
+  ];
+  if (!room.hasGeometry) parts.push('geometry line not found');
+  els.info.append(parts.join(' · '));
+
+  if (entries.length > 1) {
+    els.info.append(' · Versions: ');
+    entries.forEach((e, i) => {
+      const b = document.createElement('button');
+      b.className = 'link';
+      b.textContent = i === c.variantIndex ? `[${e.source.label}]` : e.source.label;
+      b.addEventListener('click', () => showRoom(c.name, regionAcr, i));
+      els.info.append(b, ' ');
+    });
+  }
+  // Connections from the region's world file
+  const reg = regionAcr && regionCache.get(regionAcr);
+  if (reg) {
+    reg.then(r => {
+      if (current !== c) return;
+      const def = r.world.rooms.find(x => x.name.toUpperCase() === c.name.toUpperCase());
+      if (!def) return;
+      const links = def.connections.filter(n => n.toUpperCase() !== 'DISCONNECTED');
+      if (!links.length) return;
+      els.info.append(document.createElement('br'), 'Connects to: ');
+      links.forEach(n => {
+        const b = document.createElement('button');
+        b.className = 'link';
+        b.textContent = n;
+        b.addEventListener('click', () => showRoom(n, regionForRoom(n) || regionAcr));
+        els.info.append(b, ' ');
+      });
+    });
+  }
+}
+
+function regionForRoom(name) {
+  const prefix = name.split('_')[0].toUpperCase();
+  return game.regions.has(prefix) ? prefix : null;
+}
+
+for (const el of [els.artMode, els.paletteNum, els.rain]) {
+  el.addEventListener('change', async () => { await rebuildArt(); redraw(); });
+}
+els.showGeo.addEventListener('change', redraw);
+els.showCams.addEventListener('change', redraw);
+els.fit.addEventListener('click', () => current?.kind === 'room' && fitTo(...roomBounds(current.room)));
+
+// ---- Region map ---------------------------------------------------------------
+
+let mapToken = 0;
+
+async function showMap(acr) {
+  const token = ++mapToken;
+  roomToken++;
+  els.roomControls.hidden = true;
+  els.mapControls.hidden = false;
+  const region = await getRegion(acr);
+  els.title.textContent = region.displayName ? `${region.displayName} (${acr})` : acr;
+  els.sub.textContent = `${region.world.rooms.length} rooms · ${region.variant.source.label}` + (region.map ? '' : ' · no map file, using a grid');
+  els.info.textContent = 'Click a room to open it. Drag to pan, scroll to zoom.';
+  if (!region.map) els.mapMode.value = 'grid';
+
+  // Room sizes come from each room file's header.
+  if (!region.sizes) {
+    region.sizes = new Map();
+    const names = region.world.rooms.map(r => r.name);
+    let done = 0;
+    await Promise.all(names.map(async n => {
+      const e = game.roomEntries(n)[0];
+      if (e) {
+        try {
+          const f = await e.dir.getFile(e.file);
+          const head = parseRoomHeader(await f.slice(0, 4096).text());
+          region.sizes.set(n.toUpperCase(), head);
+        } catch { /* leave unsized */ }
+      }
+      if (++done % 20 === 0 && token === mapToken) setStatus(`Reading room sizes… ${done}/${names.length}`);
+    }));
+    setStatus('');
+  }
+  if (token !== mapToken) return;
+  current = { kind: 'map', acr, region, boxes: [] };
+  layoutMap();
+  fitMap();
+}
+
+function layoutMap() {
+  const c = current;
+  if (!c || c.kind !== 'map') return;
+  const { region } = c;
+  const mode = els.mapMode.value;
+  const scale = parseFloat(els.mapScale.value);
+  const boxes = [];
+  const rooms = region.world.rooms;
+  const cols = Math.ceil(Math.sqrt(rooms.length));
+  rooms.forEach((r, i) => {
+    const key = r.name.toUpperCase();
+    const size = region.sizes.get(key) || { width: 48, height: 35 };
+    const w = Math.max(4, size.width) * scale;
+    const h = Math.max(4, size.height) * scale;
+    const m = region.map?.rooms.get(key);
+    let cx, cy;
+    if (mode !== 'grid' && m && (mode === 'dev' ? m.devX !== null : m.canvasX !== null)) {
+      // Map files store positions with y pointing up.
+      cx = mode === 'dev' ? m.devX : m.canvasX;
+      cy = -(mode === 'dev' ? m.devY : m.canvasY);
+      if (mode === 'canvas') { cx /= 3; cy /= 3; }
+    } else {
+      cx = (i % cols) * 90;
+      cy = Math.floor(i / cols) * 70;
+    }
+    boxes.push({ name: r.name, key, tags: r.tags, x: cx - w / 2, y: cy - h / 2, w, h, missing: !game.roomEntries(r.name).length, sub: m?.subregion || '' });
+  });
+  c.boxes = boxes;
+  c.byKey = new Map(boxes.map(b => [b.key, b]));
+  redraw();
+}
+
+function fitMap() {
+  const c = current;
+  if (!c || c.kind !== 'map' || !c.boxes.length) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const b of c.boxes) {
+    minX = Math.min(minX, b.x); minY = Math.min(minY, b.y);
+    maxX = Math.max(maxX, b.x + b.w); maxY = Math.max(maxY, b.y + b.h);
+  }
+  c.offset = { x: -minX, y: -minY };
+  fitTo(maxX - minX, maxY - minY, 30);
+}
+
+function drawMapScene() {
+  const c = current;
+  const o = c.offset || { x: 0, y: 0 };
+  ctx.translate(o.x, o.y);
+  // Connections from the world file, centre to centre.
+  ctx.strokeStyle = 'rgba(140, 150, 170, 0.45)';
+  ctx.lineWidth = 1.5 / view.scale;
+  ctx.beginPath();
+  for (const r of c.region.world.rooms) {
+    const a = c.byKey.get(r.name.toUpperCase());
+    if (!a) continue;
+    for (const n of r.connections) {
+      const b = c.byKey.get(n.toUpperCase());
+      if (!b || b.key < a.key) continue;
+      ctx.moveTo(a.x + a.w / 2, a.y + a.h / 2);
+      ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
+    }
+  }
+  ctx.stroke();
+  for (const b of c.boxes) {
+    const shelter = b.tags.includes('SHELTER');
+    const gate = b.key.startsWith('GATE');
+    ctx.fillStyle = b.missing ? 'rgba(80,80,80,0.4)' : shelter ? 'rgba(232,176,74,0.85)' : gate ? 'rgba(111,195,216,0.85)' : 'rgba(200,205,215,0.85)';
+    if (c.hover === b) ctx.fillStyle = '#fff';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.lineWidth = 1 / view.scale;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+  }
+  if (view.scale > 0.9) {
+    ctx.fillStyle = '#e6e9ef';
+    ctx.font = `${11 / view.scale}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    for (const b of c.boxes) ctx.fillText(b.name, b.x + b.w / 2, b.y - 2 / view.scale);
+  }
+}
+
+function hitBox(e) {
+  if (!current || current.kind !== 'map') return null;
+  const r = els.stage.getBoundingClientRect();
+  const w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+  const o = current.offset || { x: 0, y: 0 };
+  const x = w.x - o.x, y = w.y - o.y;
+  for (let i = current.boxes.length - 1; i >= 0; i--) {
+    const b = current.boxes[i];
+    if (x >= b.x && y >= b.y && x <= b.x + b.w && y <= b.y + b.h) return b;
+  }
+  return null;
+}
+
+function onHover(e) {
+  const r = els.stage.getBoundingClientRect();
+  if (current?.kind === 'map') {
+    const b = hitBox(e);
+    if (current.hover !== b) { current.hover = b; redraw(); }
+    if (b) {
+      els.hover.hidden = false;
+      els.hover.textContent = [b.name, b.tags.join(', ').toLowerCase(), b.sub, b.missing ? 'file not found' : ''].filter(Boolean).join(' · ');
+      els.hover.style.left = `${e.clientX - r.left + 14}px`;
+      els.hover.style.top = `${e.clientY - r.top + 14}px`;
+    } else els.hover.hidden = true;
+  } else if (current?.kind === 'room') {
+    const w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+    const bnd = current.bounds || { minX: 0, minY: 0 };
+    const tx = Math.floor((w.x + bnd.minX) / TILE_PX), ty = Math.floor((w.y + bnd.minY) / TILE_PX);
+    const room = current.room;
+    if (tx >= 0 && ty >= 0 && tx < room.width && ty < room.height) {
+      const names = ['air', 'solid', 'slope', 'platform', 'shortcut entrance'];
+      const t = room.tile(tx, ty);
+      const feats = Object.entries(FEATURE).filter(([code]) => room.has(tx, ty, +code)).map(([, n]) => n);
+      els.hover.hidden = false;
+      // Show y counted from the bottom too, since the game uses bottom-up tiles.
+      els.hover.textContent = `(${tx}, ${room.height - 1 - ty}) ${names[t] || `type ${t}`}${feats.length ? ' · ' + feats.join(', ') : ''}`;
+      els.hover.style.left = `${e.clientX - r.left + 14}px`;
+      els.hover.style.top = `${e.clientY - r.top + 14}px`;
+    } else els.hover.hidden = true;
+  }
+}
+
+function onClick(e) {
+  if (current?.kind === 'map') {
+    const b = hitBox(e);
+    if (b) showRoom(b.name, current.acr);
+  }
+}
+
+els.mapMode.addEventListener('change', () => { layoutMap(); fitMap(); });
+els.mapScale.addEventListener('input', layoutMap);
+els.mapFit.addEventListener('click', fitMap);
+
+// Escape goes from a room back to its region map.
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && current?.kind === 'room' && current.regionAcr) showMap(current.regionAcr);
+});

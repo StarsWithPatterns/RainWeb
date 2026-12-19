@@ -1,0 +1,19 @@
+name: Tests
+
+on:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.mjs
+      - name: Make sure no game files are committed
+        run: |
+          if git ls-files | grep -Ei '(StreamingAssets|RainWorld_Data|-rooms/|world_[a-z]+\.txt$|palette[0-9]+\.png$|\.(dll|assets|bundle)$)'; then
+            echo "Rain World game files must not be committed."; exit 1
+          fi
