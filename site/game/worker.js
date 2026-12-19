@@ -13,10 +13,9 @@ let host, renderer, blobs, opened, running = false, last = 0, frames = 0, since 
 let settings = { scale: 1, fps: 0, quality: '' }, next = 0;
 const input = { codes: new Set(), tapped: new Set(), x: -1, y: -1, buttons: 0, clicked: 0, wheel: 0 };
 const say = text => postMessage({ type: 'progress', text });
-const bytes = async f => new Uint8Array(await f.arrayBuffer());
 const breathe = () => new Promise(r => setTimeout(r, 30));
 
-async function load({ canvas, room, dlls, data, files, bundles, saves, mods, settings: set }) {
+async function load({ canvas, room, code, again, data, files, bundles, saves, mods, settings: set }) {
   blobs = files.map(f => f[1]);
   const sync = new FileReaderSync(), shaders = files.filter(([p]) => p.startsWith('shaders/')).map(([p, f]) => { let t; return [p, () => t ??= sync.readAsText(f)]; });
   settings = { ...settings, ...set }; renderer = new Renderer(canvas, shaders, settings.scale);
@@ -32,11 +31,9 @@ async function load({ canvas, room, dlls, data, files, bundles, saves, mods, set
   await rt.runMain();
   host = (await rt.getAssemblyExports('Host')).Host;
 
-  say('Reading the game code…');
-  for (const [name, f] of dlls) host.AddDll(name, await bytes(f));
-  say('Preparing the game code. This takes about 20 seconds…');
-  await breathe();
-  let t = performance.now(); host.Prepare(); console.log(`prepared in ${Math.round(performance.now() - t)} ms`);
+  if (host.Version() !== code.version && !again) { postMessage({ type: 'stale' }); return; }
+  for (const [name, bytes] of code.dlls) host.AddReady(name, bytes);
+  host.Load();
 
   host.SetFiles(files.map(f => f[0]).join('\n'));
   for (const [file, text] of saves) host.AddSave(file, text);
@@ -56,7 +53,7 @@ async function load({ canvas, room, dlls, data, files, bundles, saves, mods, set
     try { host.AddClips((await listClips(await Bundle.open(f, name))).map(c => [name, c.name, c.seconds, c.rate, c.channels].join('\t')).join('\n')); } catch (e) { console.warn(name, e.message); }
   }
   say('Starting the game…'); await breathe();
-  t = performance.now(); host.Boot(); console.log(`booted in ${Math.round(performance.now() - t)} ms`);
+  const t = performance.now(); host.Boot(); console.log(`booted in ${Math.round(performance.now() - t)} ms`);
   host.Quality(settings.quality); host.Start(room); postMessage({ type: 'playing' }); go();
 }
 

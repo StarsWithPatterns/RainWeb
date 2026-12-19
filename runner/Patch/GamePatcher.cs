@@ -34,7 +34,8 @@ public static class GamePatcher
     }
 
     // get returns a DLL's bytes by simple name, or null. done receives each prepared DLL.
-    public static void Run(Func<string, byte[]> get, byte[] shimBytes, Action<string, byte[]> done)
+    // part is one DLL's name, or "!name" for all the others, or empty for everything. The result is the same either way.
+    public static void Run(Func<string, byte[]> get, byte[] shimBytes, Action<string, byte[]> done, string part = "")
     {
         var resolver = new Resolver(get);
         var shim = ModuleDefinition.ReadModule(new MemoryStream(shimBytes), new ReaderParameters { AssemblyResolver = resolver, InMemory = true });
@@ -42,7 +43,7 @@ public static class GamePatcher
             .ToDictionary(t => (string)t.CustomAttributes.First(a => a.AttributeType.Name == "PatchAttribute").ConstructorArguments[0].Value);
         var threads = shim.Types.First(t => t.Name == "ThreadShim"); var files = shim.Types.First(t => t.Name == "Files");
         var used = new HashSet<string>();
-        var mods = Names.Where(n => get(n) != null).Select(n => (n, resolver.Resolve(new AssemblyNameReference(n, null)).MainModule)).ToList();
+        var mods = Names.Where(n => part == "" || (part[0] == '!' ? n != part[1..] : n == part)).Where(n => get(n) != null).Select(n => (n, resolver.Resolve(new AssemblyNameReference(n, null)).MainModule)).ToList();
         foreach (var (name, m) in mods)
         {
             bool game = name.StartsWith("Assembly");

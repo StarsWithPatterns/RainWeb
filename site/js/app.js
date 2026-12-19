@@ -4,7 +4,8 @@ import { parseRoom, parseRoomHeader, parseKeyValues, TILE_PX, CAMERA_W, CAMERA_H
 import * as pack from './pack.js';
 import { readZip, gameFiles } from './zip.js';
 import { remove } from './store.js';
-import { Player, collect, toStore } from '../game/play.js';
+import { Player, collect, toStore, gameCode } from '../game/play.js';
+import { prepared, forget } from '../game/prepare.js';
 import { drawGeometry, drawCameraFrames, fileToImageData, imageDataToCanvas, decodeLevel } from './render.js';
 
 const $ = id => document.getElementById(id);
@@ -46,12 +47,16 @@ async function ready() {
   if (!found || found.worldOnly) throw new Error('This does not look like Rain World. Choose the whole Rain World folder, or a zip of it.');
   return found;
 }
+// Gets the slow part of starting the game out of the way before Play is pressed. Problems are shown by Play itself.
+async function warm() {
+  try { const found = await ready(), dlls = await gameCode(picked, found.path); if (dlls.length) await prepared(dlls); } catch (err) { console.warn('not prepared ahead of time', err); }
+}
 // Uses a newly chosen folder right away, and copies what the game needs into the browser in the meantime.
 async function choose(vfs, name) {
   copying?.cancel(); copying = null; picked = null; game = null; if (player.open) player.close(); player.stop(); show(null); tell('Looking through the folder…');
   try {
     picked = vfs; const found = await ready(), got = await collect(vfs, found.vfs, found.path, n => tell(`Looking through the folder… ${n} files`));
-    show(name); if (!pack.supported()) { tell('This browser cannot save the files, so you will need to choose them each time.'); return; }
+    show(name); warm(); if (!pack.supported()) { tell('This browser cannot save the files, so you will need to choose them each time.'); return; }
     const files = toStore(got), size = files.reduce((n, f) => n + f[1].size, 0); show(name, size);
     navigator.storage.persist?.().catch(() => {}); // asks the browser not to clear them when space runs low
     const job = copying = pack.save(name, files, p => { if (copying === job) tell(`Saving the game files in this browser… ${Math.round(p * 100)}%. You can play while this runs.`); });
@@ -74,7 +79,7 @@ async function chooseZip(file) {
     const job = copying = pack.save(name, files, p => { if (copying === job) tell(`Unpacking the zip into this browser… ${Math.round(p * 100)}% of ${pack.readable(size)}. You can play when it is done.`); }, file);
     tell('Unpacking the zip into this browser…'); await job.done; if (copying !== job) return;
     const saved = await pack.load(); if (!saved) throw new Error('the unpacked files could not be read back');
-    copying = null; picked = VFS.fromFileList(saved.files); show(saved.name, saved.size); tell('Ready. Next time you can press Play straight away, without the zip.');
+    copying = null; picked = VFS.fromFileList(saved.files); show(saved.name, saved.size); warm(); tell('Ready. Next time you can press Play straight away, without the zip.');
   } catch (err) {
     if (err.name === 'AbortError') return; console.error(err); const was = copying; copying = null; picked = null; show(null); tell(was ? `Could not unpack the zip: ${err.message}.` : err.message, true);
   }
@@ -97,8 +102,8 @@ loader.start.addEventListener('click', async () => {
   if (!copying) tell(''); loader.start.blur();
   try { const found = await ready(); await player.play(picked, found.vfs, found.path, /[#&]room=([\w@]+)/.exec(location.hash)?.[1] ?? ''); } catch (err) { tell(err.message, true); }
 });
-loader.forget.addEventListener('click', async () => { copying?.cancel(); copying = null; player.stop(); picked = null; game = null; await pack.remove(); await remove('mods').catch(() => {}); show(null); tell(''); });
-pack.load().then(p => { if (p && !picked && !copying) { picked = VFS.fromFileList(p.files); show(p.name, p.size); if (!p.files.some(f => f.path.includes('/StreamingAssets/mods/'))) tell('Choose the game files once more to add Downpour and Dev Tools. The files saved by the older version of this page do not include them.'); } });
+loader.forget.addEventListener('click', async () => { copying?.cancel(); copying = null; player.stop(); picked = null; game = null; await pack.remove(); await remove('mods').catch(() => {}); await forget(); show(null); tell(''); });
+pack.load().then(p => { if (p && !picked && !copying) { picked = VFS.fromFileList(p.files); show(p.name, p.size); warm(); if (!p.files.some(f => f.path.includes('/StreamingAssets/mods/'))) tell('Choose the game files once more to add Downpour and Dev Tools. The files saved by the older version of this page do not include them.'); } });
 
 // Performance settings, kept in this browser.
 const perf = { scale: $('set-scale'), fps: $('set-fps'), quality: $('set-quality'), sharp: $('set-sharp') };

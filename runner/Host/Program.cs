@@ -29,12 +29,27 @@ public static partial class Host
 
     [JSExport] public static void AddDll(string name, byte[] data) => given[name] = data;
 
-    [JSExport] public static void Prepare()
+    // Prepares the game's DLLs, or a part of them, and gives their names. Take hands one over, so that it can be kept.
+    [JSExport] public static string Prepare(string part)
     {
         AssemblyLoadContext.Default.Resolving += (_, n) => Find(n.Name);
         var shim = Own("Shim"); Func<string, byte[]> get = n => n == "Shim" ? shim : given.GetValueOrDefault(n); Action<string, byte[]> done = (n, b) => ready[n] = b;
-        Find("Patch").GetType("RainWeb.GamePatcher").GetMethod("Run").Invoke(null, [get, shim, done]);
-        given.Clear();
+        Find("Patch").GetType("RainWeb.GamePatcher").GetMethod("Run").Invoke(null, [get, shim, done, part]);
+        return string.Join('\n', ready.Keys);
+    }
+    [JSExport] public static byte[] Take(string name) { ready.Remove(name, out var b); return b; }
+    // Changes whenever the runner does. Code prepared by another version cannot be used.
+    [JSExport] public static string Version()
+    {
+        using var h = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        foreach (var n in new[] { "Patch", "Shim", "Runner" }) h.AppendData(Own(n)); return Convert.ToHexString(h.GetHashAndReset());
+    }
+    [JSExport] public static void AddReady(string name, byte[] data) => ready[name] = data;
+
+    // Loads the prepared DLLs.
+    [JSExport] public static void Load()
+    {
+        AssemblyLoadContext.Default.Resolving += (_, n) => Find(n.Name);
         var t = Find("Runner").GetType("RainWeb.Runner");
         T Bind<T>(string n) where T : Delegate => t.GetMethod(n).CreateDelegate<T>();
         setFiles = Bind<Action<string>>("SetFiles"); quality = Bind<Action<string>>("Quality"); addPack = Bind<Action<string, byte[]>>("AddPack"); addClips = Bind<Action<string>>("AddClips"); addSave = Bind<Action<string, string>>("AddSave"); addTexture = Bind<Action<string, int, int, byte[]>>("AddTexture"); addText = Bind<Action<string, string>>("AddText");

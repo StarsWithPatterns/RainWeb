@@ -3,6 +3,7 @@
 import { Mixer } from './mixer.js';
 import { BUNDLES } from './sounds.js';
 import { get, getAll, put } from '../js/store.js';
+import { prepared, forget } from './prepare.js';
 
 const WIDTH = 1366, HEIGHT = 768;
 const DATA = ['globalgamemanagers', 'resources.assets', 'resources.assets.resS', 'sharedassets0.assets'];
@@ -29,13 +30,19 @@ async function walk(vfs, dir, out, tick) {
   await Promise.all(jobs);
 }
 
+// The game's DLLs as [name, File].
+export async function gameCode(root, saPath) {
+  const base = dataFolder(saPath); if (base === null) return [];
+  return Promise.all((await root.list(base ? `${base}/Managed` : 'Managed')).filter(n => /\.dll$/i.test(n.name)).map(async n => [n.name.replace(/\.dll$/i, ''), await n.getFile()]));
+}
+
 // root: the folder the player picked. sa: StreamingAssets inside it. saPath: how to get from one to the other.
 export async function collect(root, sa, saPath, tick = () => {}) {
   const base = dataFolder(saPath);
   const at = p => base ? `${base}/${p}` : p;
-  const dlls = base === null ? [] : (await root.list(at('Managed'))).filter(n => /\.dll$/i.test(n.name));
+  const dlls = await gameCode(root, saPath);
   if (!dlls.length) throw new Error('This folder has no game code in it. Choose the whole Rain World folder, the one that contains RainWorld_Data.');
-  if (!dlls.some(n => n.name.toLowerCase() === 'mono.cecil.dll')) throw new Error('Mono.Cecil.dll is missing from RainWorld_Data/Managed. The site needs version 1.9 or later of the game.');
+  if (!dlls.some(([n]) => n.toLowerCase() === 'mono.cecil')) throw new Error('Mono.Cecil.dll is missing from RainWorld_Data/Managed. The site needs version 1.9 or later of the game.');
   const files = []; await walk(sa, '', files, tick);
   files.sort((a, b) => a[0] < b[0] ? -1 : 1); // the same order every time
   const data = [], bundles = [];
@@ -43,7 +50,7 @@ export async function collect(root, sa, saPath, tick = () => {}) {
   for (const n of BUNDLES) { const f = await sa.getFile(`AssetBundles/${n}`); if (f) bundles.push([n, f]); }
   const above = base ? dataFolder(base) : null;
   const player = above === null ? null : await root.getFile(above ? `${above}/UnityPlayer.dll` : 'UnityPlayer.dll');
-  return { dlls: await Promise.all(dlls.map(async n => [n.name.replace(/\.dll$/i, ''), await n.getFile()])), files, data, bundles, player };
+  return { dlls, files, data, bundles, player };
 }
 
 // The same files as paths inside the game folder, ready to be stored in the browser.
@@ -84,16 +91,18 @@ export class Player {
   set(settings) { this.settings = settings; this.els.screen.classList.toggle('sharp', settings.sharp); this.post({ type: 'settings', settings }); }
 
   // room: where to start, or an empty string for the main menu.
-  async play(root, sa, saPath, room = '') {
+  async play(root, sa, saPath, room = '', again = false) {
     this.els.panel.hidden = false;
     // Getting the game code ready takes a while, so a game that is already loaded is kept.
     if (this.worker && this.ready && this.root === root) { this.mixer.resume(); this.post({ type: 'start', room }); return; }
     this.stop(); this.say('Finding the game files…');
-    const run = this.run = {};
+    const run = this.run = {}; this.last = [root, sa, saPath, room];
     // Browsers only allow sound that starts from a click, so this comes before anything slow.
     const sound = new AudioContext(); sound.resume();
     try {
-      const { player, bundles, ...got } = await collect(root, sa, saPath, n => this.say(`Finding the game files… ${n}`));
+      const { player, bundles, dlls, ...got } = await collect(root, sa, saPath, n => this.say(`Finding the game files… ${n}`));
+      const slow = setTimeout(() => { if (this.run === run) this.say('Preparing the game code. This is only needed once and takes about 10 seconds…'); }, 700);
+      const code = await prepared(dlls).finally(() => clearTimeout(slow)); if (this.run !== run) return; this.say('Starting .NET…');
       const mods = await get('mods').catch(() => null);
       const saves = (await getAll('save:').catch(() => [])).map(([k, v]) => [k.slice(5), v]);
       if (this.run !== run) return;
@@ -104,7 +113,7 @@ export class Player {
       this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.root = root;
       this.worker.onmessage = ({ data: m }) => this.heard(m);
       this.worker.onerror = e => this.say(`The game could not start: ${e.message ?? 'unknown error'}`, true);
-      this.worker.postMessage({ type: 'load', canvas: off, room, bundles, saves, mods, settings: this.settings, ...got }, [off]);
+      this.worker.postMessage({ type: 'load', canvas: off, room, bundles, saves, mods, settings: this.settings, code, again, ...got }, [off]);
     } catch (e) { console.error(e); sound.close(); this.say(e.message, true); }
   }
   heard(m) {
@@ -113,8 +122,11 @@ export class Player {
     else if (m.type === 'save') put(`save:${m.file}`, m.text).catch(e => console.warn('could not keep the save', e));
     else if (m.type === 'mods') put('mods', { stamp: m.stamp, pack: m.pack }).catch(e => console.warn('could not keep the combined mods', e));
     else if (m.type === 'playing') { this.ready = true; this.say(''); if (!this.open || document.hidden) this.sleep(true); }
+    // The site was updated since the code was prepared, so do that again.
+    else if (m.type === 'stale') { const last = this.last; this.stop(); this.say('The site was updated. Preparing the game code again…'); forget().then(() => { if (this.open) this.play(...last, true); }); }
     else if (m.type === 'quit') this.close();
-    else if (m.type === 'error') { this.say(`The game stopped: ${m.text}`, true); this.mixer?.close(); this.mixer = null; this.worker?.terminate(); this.worker = null; this.ready = false; }
+    else if (m.type === 'error') { if (!this.ready) forget(); // in case what was kept is the problem
+      this.say(`The game stopped: ${m.text}`, true); this.mixer?.close(); this.mixer = null; this.worker?.terminate(); this.worker = null; this.ready = false; }
     else if (m.type === 'status') this.els.status.textContent = `${m.room ? `${m.room} · ` : ''}${Math.round(m.fps)} fps`;
   }
   stop() { this.run = null; this.worker?.terminate(); this.worker = null; this.mixer?.close(); this.mixer = null; this.ready = false; this.els.screen.replaceChildren(); this.els.status.textContent = ''; }

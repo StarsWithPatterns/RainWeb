@@ -5,7 +5,7 @@ Plays **your own** copy of Rain World in the browser, and includes a viewer for 
 ## Playing
 
 1. Open the site and click **Choose game files**. Pick the whole Rain World folder, the one that contains `RainWorld_Data`, or a zip of it.
-2. Click **Play**. The site prepares the game code in your browser's memory, which takes about 30 seconds, then opens the game's own main menu.
+2. Click **Play**. The first time, the site prepares the game code in your browser, which takes about 10 seconds. The result is kept in this browser, so later visits open the game's main menu within a few seconds. It is prepared again after a game or site update.
 
 The first time, the site also copies the files the game needs (about 3.3 GB, or 5.6 GB with Downpour) into the browser's private storage, so you only choose them once. You can play while a folder copies. A zip has to finish unpacking first. **Remove saved game files** deletes the copy. If the browser has too little free space, the game still plays but a folder must be chosen again next time. Choose the files again after a game update. Dropping the folder or the zip on the page also works.
 
@@ -69,7 +69,7 @@ node --test tests/*.test.mjs
 | --- | --- |
 | `site/game/` | The game screen, the worker that runs the game, the WebGL renderer, the shader translator (`shaderlab.js`, `hlsl.js`), the sound mixer and the readers for Unity's packed files |
 | `site/game/runtime/` | Built output: the .NET runtime plus the runner. It contains no game code |
-| `runner/Patch` | Prepares the player's DLLs in memory: native Unity calls and file access get stand-ins, and worker threads take turns |
+| `runner/Patch` | Prepares the player's DLLs in their browser (see `site/game/prepare.js`): native Unity calls and file access get stand-ins, and worker threads take turns |
 | `runner/Shim` | The stand-ins for Unity, files, sound, fonts, input, saves and Steam |
 | `runner/Runner` | Starts the game at its main menu, advances it, and passes sprite batches and sounds to the page |
 | `runner/Host` | The program that starts in the browser and loads the rest |
