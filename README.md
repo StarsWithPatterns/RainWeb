@@ -14,7 +14,7 @@ The first time, the site also copies the files the game needs (about 3.3 GB, or 
 - **Which mods work:** rooms, regions, art, sounds and text, and mods whose code uses plain `On.` hooks. The site says so when the code of a mod cannot run. That goes for mods that use `IL.` hooks, Harmony or their own `Hook` objects, and for packs that need such a mod. Large code mods may still misbehave.
 - **Keys:** arrows or WASD to move, Z or Space to jump and select, X to throw, Shift or C to pick up and eat, M for the map, Esc to pause. The mouse works in menus. Change keys under **Options**, then **Input Settings**.
 - **Touch screens** get on-screen buttons while slugcat is on screen. Menus are tapped. The page has a setting to turn them on or off.
-- **RainWeb** is an extra entry in the Remix menu. It adds a mini map with shelters, gates and where each gate leads (N or a click changes its size), and a player for the game's songs and threat music in the main menu under Options.
+- **RainWeb** is an extra entry in the Remix menu. It adds a mini map with shelters, gates and where each gate leads (N or a click changes its size), aiming (left click throws towards the mouse in any direction, right click picks up, and on touch screens a tap throws there), and a player for the game's songs and threat music in the main menu under Options.
 - **Ctrl+Q** opens a Google Drive folder with notes on how the site works, in a new tab.
 - **Saves, options and Remix settings** are kept in this browser, separate from your Steam saves. Clearing the site's data deletes them.
 - **Tested with** game version 1.11.8 from Steam, in Edge on Windows. Other versions may not start.
@@ -77,7 +77,7 @@ node --test tests/*.test.mjs
 | `runner/Patch` | Prepares the player's DLLs in their browser (see `site/game/prepare.js`): native Unity calls and file access get stand-ins, and worker threads take turns. `ModPatcher.cs` gives the game's methods that added mods want to hook a place for it, and makes the `On.` classes for them |
 | `runner/BepInEx` | A small stand-in for the mod loader that mods are written for |
 | `runner/Shim` | The stand-ins for Unity, files, sound, fonts, input, saves and Steam |
-| `runner/Runner` | Holds the RainWeb Remix entry (`MiniMap.cs`, `Jukebox.cs`, `Threat.cs`), starts the code of added mods (`Plugins.cs`), starts the game at its main menu, advances it, and passes sprite batches and sounds to the page |
+| `runner/Runner` | Holds the RainWeb Remix entry (`MiniMap.cs`, `Aim.cs`, `Jukebox.cs`, `Threat.cs`), starts the code of added mods (`Plugins.cs`), starts the game at its main menu, advances it, and passes sprite batches and sounds to the page |
 | `runner/Host` | The program that starts in the browser and loads the rest |
 
 After changing anything in `runner/`, rebuild with the .NET 10 SDK and your own copy of the game, then commit `site/game/runtime`:

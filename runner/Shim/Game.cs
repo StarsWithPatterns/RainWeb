@@ -268,6 +268,7 @@ public static class ModManagerP
 }
 // Unity calls this every frame. Mods may hook it, so the runner goes through it too.
 [Patch("RainWorld")] public static class RainWorldP { public static void Update(RainWorld r) { if (r.LoadModResourcesCheck) r.LoadModResources(); r.processManager.Update(Env.DeltaTime); } }
+[Patch("Player")] public static class PlayerP { public static Func<Player, int, bool, bool> Throw = (_, _, _) => true; public static bool Before_ThrowObject(Player p, int grasp, bool eu) => Throw(p, grasp, eu); }
 [Patch("Menu.ModdingMenu")]
 public static class ModdingMenuP
 {

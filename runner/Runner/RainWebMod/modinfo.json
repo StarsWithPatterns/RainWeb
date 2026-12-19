@@ -3,7 +3,7 @@
 	"name": "RainWeb",
 	"version": "1.0",
 	"authors": "Stars",
-	"description": "Extras made for the browser version.<LINE> <LINE>MINI MAP: shows where you are, where the shelters are, and where the gates are and which region each one leads to. Press N or click the map to make it bigger or hide it.<LINE> <LINE>MUSIC PLAYER: adds MUSIC to the main menu, under OPTIONS. It plays every song in the game, and the threat music of every region with the danger turned up or down.",
+	"description": "Extras made for the browser version.<LINE> <LINE>MINI MAP: shows where you are, where the shelters are, and where the gates are and which region each one leads to. Press N or click the map to make it bigger or hide it.<LINE> <LINE>AIMING: left click throws what you hold towards the mouse, in any direction. Right click picks up and eats. The throw key still works as usual.<LINE> <LINE>MUSIC PLAYER: adds MUSIC to the main menu, under OPTIONS. It plays every song in the game, and the threat music of every region with the danger turned up or down.",
 	"requirements": [],
 	"requirements_names": [],
 	"checksum_override_version": true

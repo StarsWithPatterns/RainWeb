@@ -18,14 +18,15 @@ public static class RainWebMod
         }
     }
     static MiniMap map; static object menu;
+    public static bool OnMap(Vector3 mouse) => map?.Covers(mouse) ?? false;
     public static void Update(RainWorld rw)
     {
         var at = rw.processManager.currentMainLoop; Jukebox.Update(rw);
         if (at is Menu.ModdingMenu r && !ReferenceEquals(menu, r)) { menu = r; AddMods.Open(r); }
         if (at is Menu.ModdingMenu open) AddMods.Update(open);
         if (at is Menu.MainMenu m && !ReferenceEquals(menu, m)) { menu = m; if (On) Jukebox.AddButton(m); }
-        if (at is RainWorldGame g && On) { if (map == null || map.Game != g) { map?.Remove(); map = new MiniMap(g); } map.Update(); }
-        else if (map != null) { map.Remove(); map = null; }
+        if (at is RainWorldGame g && On) { if (map == null || map.Game != g) { map?.Remove(); map = new MiniMap(g); } map.Update(); Aim.Update(g); }
+        else if (map != null) { map.Remove(); map = null; Aim.Hide(); }
     }
 }
 
@@ -62,6 +63,7 @@ public sealed class MiniMap(RainWorldGame game)
         if (Player() is { } p) Draw(p);
     }
     void Next() { size = (Size)(((int)size + 1) % 3); Files.File_WriteAllText(Kept, size.ToString()); }
+    public bool Covers(Vector3 m) => box.isVisible && Inside(m);
     bool Inside(Vector3 m) { var (w, h) = Extent; var c = Middle; return Math.Abs(m.x - c.x) <= w / 2 && Math.Abs(m.y - c.y) <= h / 2; }
 
     // Where the player is on the map picture. In a pipe, this is the room the pipe belongs to.

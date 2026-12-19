@@ -73,7 +73,7 @@ public static class Runner
         Files.InUse = folder => rw.options.enabledMods.Any(id => Files.FolderOf(id) == folder);
         if (merged != null && packStamp == Files.Stamp()) Files.Rewrite(merged); else merged = null;
         rw.options.lastGameVersion ??= RainWorld.GAME_VERSION_STRING; // without it, the game takes this for an update and switches RainWeb off
-        RainWebMod.Install(); ModManager.RefreshModsLists(rw); ExtEnumInitializer.InitTypes(); Plugins.Start();
+        PlayerP.Throw = Aim.Thrown; RainWebMod.Install(); ModManager.RefreshModsLists(rw); ExtEnumInitializer.InitTypes(); Plugins.Start();
         rw.ProcessManagerInitializsation(); rw.started = true; ProcessManager.fontHasBeenLoaded = true; // pop-ups wait for this
         if (ModManager.ActiveMods.Count > 0)
         {
@@ -131,7 +131,7 @@ public static class Runner
 
     public static void Input(string codes, double x, double y, int buttons, double wheel)
     {
-        var was = Keys.Mouse; Keys.Set(codes, (float)x, (float)y, buttons, (float)wheel);
+        var was = Keys.Mouse; Keys.Set(Aim.Clicks(codes, (float)x, (float)y, buttons), (float)x, (float)y, buttons, (float)wheel);
         // The game waits for a first click before it follows the mouse. Moving it is enough here, so that click is not lost.
         if (x >= 0 && was != Keys.Mouse && codes == "" && rw?.processManager is { } pm) pm.menuesMouseMode = true;
     }
